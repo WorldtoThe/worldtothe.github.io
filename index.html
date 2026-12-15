@@ -1340,7 +1340,7 @@ function places(){if(realm&&realm.seed===seed)return realm;const cell=new Map(),
  KC.forEach(([x,z],k)=>{add(x,z,1,nm(k,['dor','mere','land','gard','reach','via']),k);const turn=hs(k,801,3)*6.283,inCell=v=>Math.floor(v/700)*700+cl(v%700,130,570);
   for(let j=0;j<4;j++)for(let n=0;n<80;n++){const a=turn+j*1.5708+(hs(k*4+j,802,n)-.5)*1.3,d=650+hs(k*4+j,803,n)*800,tx=Math.round(inCell(x+Math.cos(a)*d)),tz=Math.round(inCell(z+Math.sin(a)*d));
    if(cell.has(Math.floor(tx/700)+','+Math.floor(tz/700))||(n<60&&list.some(o=>o.k===k&&Math.abs(o.x-tx)<1500&&Math.abs(o.z-tz)<420)))continue;add(tx,tz,0,nm(20+k*4+j,['ton','ford','stead','wick','holm','bury']),k);break}});
- add(CX,CX,2,'The Scorch',-1);return realm={seed,cell,list}}
+ add(CX,CX,2,'The Unstable Zone',-1);return realm={seed,cell,list}}
 function heightAt(x,z){let h=rawH(x,z);const p=places().cell.get(Math.floor(x/700)+','+Math.floor(z/700));if(p){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r+70)h=Math.floor(SEA+6+(h-SEA-6)*sm(cl((d-p.r)/70,0,1)))}return h}
 function buildCastle(p){const cols=new Map(),chests=[],gy=SEA+6,big=p.t===2,R0=big?42:22,wall=big?101:3,roof=big?93:65,wh=big?13:8;
  for(let z=-R0-4;z<=R0+4;z++)for(let x=-R0-4;x<=R0+4;x++){const ax=Math.abs(x),az=Math.abs(z),e=Math.max(ax,az),td=Math.hypot(ax-R0,az-R0);let up=[],top=big?(hs(x,8,z)<.12?93:101):3;
