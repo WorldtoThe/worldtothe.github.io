@@ -1203,17 +1203,19 @@ function buildMesh(ch){
    vertex(p[0],p[1],p[2],sw*.6,t);vertex(p[0]+dx*len*.5+pp,p[1]+.12,p[2]+dz*len*.5+qq,sw*1.1,t);vertex(p[0]+dx*len,p[1]+.38,p[2]+dz*len,sw*1.5,Math.min(1,t+.1));vertex(p[0]+dx*len*.5-pp,p[1]+.12,p[2]+dz*len*.5-qq,sw*1.1,t);X3.push(n,n+1,n+2,n,n+2,n+3)}};
  for(let y=0;y<=ch.maxY;y++)for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){
   const b=d[I(x,y,z)];if(!b)continue;if(b>=71&&b<=74){const sc=SAPC[b];detailBox(x+.46,y,z+.46,.08,.32,.08,[.35,.25,.12]);detailBox(x+.25,y+.25,z+.25,.5,.32,.5,sc);detailBox(x+.35,y+.5,z+.35,.3,.22,.3,sc);regSap(ox+x,y,oz+z);continue}
-  if(b>=60&&b<=64){detailBox(x+.12,y,z+.12,.76,.55,.76,[.18,.45,.16]);detailBox(x+.25,y+.5,z+.25,.5,.25,.5,[.22,.52,.2]);if(b<64)for(const q of BP)detailBox(x+q[0],y+q[1],z+q[2],.13,.13,.13,BC[b]);if(b===64)regEmpty(ox+x,y,oz+z);continue}if(b===36){detailBox(x+.44,y,z+.44,.12,.62,.12,[.45,.3,.14]);detailBox(x+.4,y+.62,z+.4,.2,.2,.2,[4,2.6,.5]);continue}if(b===19){if(y>0&&d[I(x,y-1,z)]===19)continue;let height=1;while(y+height<=ch.maxY&&d[I(x,y+height,z)]===19)height++;kelp(x,y,z,height);continue}if(BEDB(b)){bedModel(x,y,z,b);continue}if(b===96||b===98){portalQuad(x,y,z,b);continue}const w=b===5,lf=b===7||b===10||b===18,wl=(w&&(y+1>=H||d[I(x,y+1,z)]===0))?.9:1;
+  if(b>=60&&b<=64){detailBox(x+.12,y,z+.12,.76,.55,.76,[.18,.45,.16]);detailBox(x+.25,y+.5,z+.25,.5,.25,.5,[.22,.52,.2]);if(b<64)for(const q of BP)detailBox(x+q[0],y+q[1],z+q[2],.13,.13,.13,BC[b]);if(b===64)regEmpty(ox+x,y,oz+z);continue}if(b===36){detailBox(x+.44,y,z+.44,.12,.62,.12,[.45,.3,.14]);detailBox(x+.4,y+.62,z+.4,.2,.2,.2,[4,2.6,.5]);continue}if(b===19){if(y===0||d[I(x,y-1,z)]!==19){let height=1;while(y+height<=ch.maxY&&d[I(x,y+height,z)]===19)height++;kelp(x,y,z,height)}}if(BEDB(b)){bedModel(x,y,z,b);continue}if(b===96||b===98){portalQuad(x,y,z,b);continue}const w=b===5||b===19,lf=b===7||b===10||b===18,wl=1;
   for(const f of FACES){
    const ny=y+f[1];if(ny<0)continue;const nb=d[I(x+f[0],ny,z+f[2])]||0;
-   if(w?nb!==0:(nb!==0&&nb!==5&&nb!==19&&nb!==36&&nb!==96&&nb!==98&&(nb<60||nb>64)&&(nb<71||nb>74)&&!BEDB(nb)&&(!lf||f[1]<0||(nb!==7&&nb!==10&&nb!==18))))continue;
+   // Water is rendered as a continuous ocean surface: only exposed top faces are needed.
+   // Omitting voxel side/bottom faces removes the visible cube walls and cuts geometry cost.
+   if(w){if(f[1]!==1||nb!==0)continue;}else if(nb!==0&&nb!==5&&nb!==19&&nb!==36&&nb!==96&&nb!==98&&(nb<60||nb>64)&&(nb<71||nb>74)&&!BEDB(nb)&&(!lf||f[1]<0||(nb!==7&&nb!==10&&nb!==18)))continue;
    const tt=(b>=88&&b<=95)||b===97,A=w?A2:tt?A4:lf?A5:A1,Cc=w?C2:tt?C4:lf?C5:C1,Xx=w?X2:tt?X4:lf?X5:X1,n=A.length/3;
-   let c=w&&ch.bi===5?[.1,.72,.66]:COL[b];if(b===7&&isMaple(x,z))c=mapleLeaf(ox+x,y,oz+z);if(pineNear&&(b===10||b===6)&&pineAt(ox+x,oz+z))c=b===10?PINE_N:PINE_L;if(b===1&&f[1]!==1)c=f[1]<0?COL[2]:GS;if(b===97)c=COL[90+(hs(ox+x,y,oz+z)*6|0)];
-   const tinted=c!==COL[b]&&b!==1&&b!==97&&!tt,mpv=b===1&&isMaple(x,z),gi=mpv?6:(ch.bi===6?0:ch.bi),AT=tt?null:(b===1&&ATLAS.map['g'+gi])||ATLAS.map[b],cell=AT?AT[f[1]>0?0:f[1]<0?2:1]:null;
+   let c=w?[.12,.48,.62]:COL[b];if(b===7&&isMaple(x,z))c=mapleLeaf(ox+x,y,oz+z);if(pineNear&&(b===10||b===6)&&pineAt(ox+x,oz+z))c=b===10?PINE_N:PINE_L;if(b===1&&f[1]!==1)c=f[1]<0?COL[2]:GS;if(b===97)c=COL[90+(hs(ox+x,y,oz+z)*6|0)];
+   const tinted=c!==COL[b]&&b!==1&&b!==97&&!tt,mpv=b===1&&isMaple(x,z),gi=mpv?6:(ch.bi===6?0:ch.bi),AT=tt||w?null:(b===1&&ATLAS.map['g'+gi])||ATLAS.map[b],cell=AT?AT[f[1]>0?0:f[1]<0?2:1]:null;
    if(AT){if(b===15||b===104)c=[1.15,1.15,1.15];else if(tinted){const B=COL[b];c=[c[0]/Math.max(B[0],.06),c[1]/Math.max(B[1],.06),c[2]/Math.max(B[2],.06)]}else c=[1,1,1]}
    const uvf=q=>{if(!cell)return[.5/ATLAS.W,1-.5/ATLAS.H];let uu,vv;if(f[1]!==0){uu=q[0];vv=q[2]}else{uu=f[0]!==0?(f[0]>0?1-q[2]:q[2]):(f[2]>0?q[0]:1-q[0]);vv=1-q[1]}
     const e=.02;uu=e+uu*(16-2*e);vv=e+vv*(16-2*e);return[(cell[0]+uu)/ATLAS.W,1-(cell[1]+vv)/ATLAS.H]};
-   let v=(AT?1:.88+hs(ox+x,y,oz+z)*.2)*(dim===1?sShade(f):f[3]);if(!w&&y<34)v*=.55+.45*y/34;
+   let v=w?1:(AT?1:.88+hs(ox+x,y,oz+z)*.2)*(dim===1?sShade(f):f[3]);if(!w&&y<34)v*=.55+.45*y/34;
    let r=c[0]*v,g=c[1]*v,bl=c[2]*v;if(lf&&(!AT||tinted)){const k=hs(ox+x,y,oz+z),k2=hs(ox+x+f[0]*3,y+7,oz+z+f[2]*5),br=.8+k*.4+(f[1]>0?.14:0)-(f[1]<0?.1:0);r*=br*(1+(k2-.5)*.3+(k2>.94?.5:0));g*=br*(1+(.5-k2)*.1+.06);bl*=br*(1-(k2-.5)*.4)}
    if(b===15||b===104){r=c[0];g=c[1];bl=c[2]}if(b===66&&!AT){const t=.88+n2((ox+x)*.17,(oz+z)*.17)*.24;r*=t;g*=t;bl*=t}
    if(b===1&&f[1]===1){const t=.8+n2((ox+x)*.03,(oz+z)*.03)*.4;const mp=mpv,G=mp?GT[6]:gt,GD=mp?.4:gd;let spk=null;if(AT){r*=1.1-(t-.8)*.4;g*=t}else{r*=(1.1-(t-.8)*.4)*G[0];g*=t*G[1];bl*=G[2]}
