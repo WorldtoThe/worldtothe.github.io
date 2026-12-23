@@ -3430,5 +3430,30 @@ $('sPerf').onchange=e=>perf(e.target.checked);
 if($('sPerf').checked)perf(true);
 setInterval(()=>{const v=dim?1:1-Math.round(dayF()*2)*.4;if(v===torchS)return;torchS=v;
  for(const[k,c]of chunks)if(torchNear(Math.floor(k/2000),k%2000,1).length)buildMesh(c)},500);
+const dogs=new Map();
+function mkDog(){
+ const coat=top=>{const c=document.createElement('canvas');c.width=c.height=32;const q=c.getContext('2d');q.fillStyle='#1e1611';q.fillRect(0,0,32,32);
+  for(let i=0;i<32;i++)for(let j=0;j<32;j++){const w=(i+Math.round(Math.sin(j*.45)*2.2))%7,n=(i*31+j*17)%11;if((w<3&&n>1)||n===0){q.fillStyle=n>7?'#6b4a2e':n>3?'#573a23':'#43301f';q.fillRect(top?j:i,top?i:j,1,1)}}
+  const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.NearestFilter;return new THREE.MeshBasicMaterial({map:t})};
+ const side=coat(false),back=coat(true),fur=[side,side,back,back,side,side],col=k=>new THREE.MeshBasicMaterial({color:k}),g=new THREE.Group();
+ const box=(w,h,d,x,y,z,m,to=g)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||fur);b.position.set(x,y,z);to.add(b);return b};
+ box(.42,.4,.86,0,.62,0);box(.36,.34,.34,0,.92,.52);box(.22,.18,.22,0,.85,.77);box(.1,.07,.05,0,.91,.89,col(0x0c0a09));box(.1,.04,.12,0,.74,.8,col(0xc4606a));
+ for(const s of[-1,1]){box(.07,.24,.17,s*.21,.91,.48).rotation.z=s*.3;box(.06,.05,.03,s*.1,.98,.7,col(0x3a2410))}
+ box(.4,.09,.3,0,.79,.4,col(0x4a2e22));box(.08,.09,.04,0,.7,.56,col(0xc8c8c8));
+ box(.09,.09,.55,0,.74,-.65).rotation.x=-.25;
+ g.userData.legs=[[-1,1],[1,1],[1,-1],[-1,-1]].map(([sx,sz])=>{const p=new THREE.Group();p.position.set(sx*.14,.46,sz*.3);box(.13,.46,.14,0,-.23,0,0,p);g.add(p);return p});
+ const tag=nameTag('Gravy');tag.position.y=1.45;tag.scale.set(2,.31,1);g.add(tag);return g}
+function dogHome(d){const{V}=d;d.x=V.x+1.5;d.z=V.z+1.5;d.y=V.gy+1}
+function dogTick(dt){
+ for(const[id,d]of dogs)if(!vilSpawned.has(id)){scene.remove(d.m);dogs.delete(id)}
+ for(const id of vilSpawned){if(id==='city'||dogs.has(id)||places().cell.get(id).t)continue;const[a,b]=id.split(',').map(Number),d={V:villageOf(a,b),m:mkDog(),p:0,h:Math.abs(a*31+b*17)};dogHome(d);scene.add(d.m);dogs.set(id,d)}
+ for(const d of dogs.values()){const{V,m}=d;
+  if(Math.hypot(d.x-V.x,d.z-V.z)>24||Math.abs(d.y-V.gy-1)>6)dogHome(d);
+  const n=Math.floor(srvNow()/7000)+d.h,a=n*2.4,r=3+(n*5)%11,dx=V.x+Math.cos(a)*r-d.x,dz=V.z+Math.sin(a)*r-d.z,l=Math.hypot(dx,dz);
+  let moving=false;if(l>.4){const nx=d.x+dx/l*1.6*dt,nz=d.z+dz/l*1.6*dt,gy=groundY(nx,d.y,nz);if(gy!==null&&Math.abs(gy-d.y)<=1.2){d.x=nx;d.z=nz;d.y=gy;moving=true}m.rotation.y=Math.atan2(dx,dz)}
+  d.p+=moving?dt*9:0;m.userData.legs.forEach((g,i)=>g.rotation.x=moving?Math.sin(d.p+(i%2)*Math.PI)*.6:0);m.position.set(d.x,d.y,d.z)}}
+const vTick0=villagerTick,vClear0=clearVillagers;
+villagerTick=(dt,L)=>{vTick0(dt,L);dogTick(dt)};
+clearVillagers=()=>{vClear0();for(const d of dogs.values())scene.remove(d.m);dogs.clear()};
 requestAnimationFrame(loop);
 </script></body></html>
