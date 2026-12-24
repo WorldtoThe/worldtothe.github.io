@@ -3455,5 +3455,19 @@ function dogTick(dt){
 const vTick0=villagerTick,vClear0=clearVillagers;
 villagerTick=(dt,L)=>{vTick0(dt,L);dogTick(dt)};
 clearVillagers=()=>{vClear0();for(const d of dogs.values())scene.remove(d.m);dogs.clear()};
+document.head.insertAdjacentHTML('beforeend',`<style>
+#tut{top:10px;left:10px;bottom:10px;width:350px;padding:10px;border:4px solid #141414;box-shadow:inset 3px 3px 0 #ffffff30,inset -3px -3px 0 #0008;color:#fff;text-shadow:2px 2px 0 #000}
+#tut h2{margin:0;padding:8px;text-align:center;font-weight:400;color:#fff;background:var(--stone) #777;background-size:64px;image-rendering:pixelated;border:3px solid #141414;box-shadow:inset 3px 3px 0 #c9c9c9a0,inset -3px -3px 0 #2a2a2ac0}
+#tutB{flex:1;overflow-y:auto;margin:8px 0;padding:10px 12px;background:#0009;border:3px solid;border-color:#1b1b1b #8b6b45 #8b6b45 #1b1b1b}
+#tutF{opacity:1;border:0;padding:4px 2px 0;text-align:center;color:#e8dcb8}
+#tutHint{background:var(--stone) #777;background-size:64px;image-rendering:pixelated;border:3px solid #141414;box-shadow:inset 3px 3px 0 #c9c9c9a0,inset -3px -3px 0 #2a2a2ac0;font-size:22px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:14px;background:#000;border:2px solid #8b8b8b}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:24px;background:#8d8d8d;border:2px solid #141414;box-shadow:inset 2px 2px #ccc}
+input[type=range]::-moz-range-thumb{width:10px;height:20px;border-radius:0;background:#8d8d8d;border:2px solid #141414}
+input[type=checkbox]{appearance:none;width:22px;height:22px;vertical-align:middle;background:#2a1f15;border:3px solid;border-color:#111 #999 #999 #111;cursor:pointer}
+input[type=checkbox]:checked{background:#6f9450;box-shadow:inset 0 0 0 3px #2a1f15}
+</style>`);
+{let n=$('bNew').parentElement;while(n&&getComputedStyle(n).backgroundImage==='none')n=n.parentElement;
+ if(n){const c=getComputedStyle(n);for(const e of[$('tut'),wait])for(const k of['backgroundImage','backgroundColor','backgroundSize','imageRendering'])e.style[k]=c[k]}}
 requestAnimationFrame(loop);
 </script></body></html>
