@@ -1184,10 +1184,29 @@ const WFRAG=`if(vWN.y>.5){vec2 p=vWP.xz;float t=uWT;
 matW.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.uniforms.uWT=U.uTime;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD+WVAR).replace('#include <begin_vertex>','#include <begin_vertex>\nvec2 wp=position.xz+modelMatrix[3].xz;transformed.y+=(sin(uTime*1.6+wp.x*.7)*cos(uTime*1.3+wp.y*.6)*.05+sin(uTime*2.3+wp.x*1.3+wp.y*.9)*.02+sin(uTime*1.1-wp.y*1.9+wp.x*.4)*.015)*uShade;vWP=vec3(wp.x,position.y,wp.y);vWN=normal;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>'+WFHEAD).replace('#include <fog_fragment>',WFRAG+'\n#include <fog_fragment>')};
 matL.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aSway;'+HEAD).replace('#include <begin_vertex>','#include <begin_vertex>\nvec2 wp=position.xz+modelMatrix[3].xz;transformed.x+=(sin(uTime*1.6+wp.x*.5+wp.y*.4)+.4*sin(uTime*3.1+wp.x*1.1))*aSway*.07*uShade;transformed.z+=cos(uTime*1.3+wp.y*.5+wp.x*.3)*aSway*.05*uShade;')};
+let bushMat=null;
+function bushSkin(){const c=document.createElement('canvas');c.width=144;c.height=16;const q=c.getContext('2d');let a=4242;const r=()=>(a=(Math.imul(a,1664525)+1013904223)|0,(a>>>0)/4294967296);
+ const blobs=[[8,9,6],[4,11,4],[12,11,4],[6,6,3.6],[11,7,3.6]],depth=(x,y)=>Math.max(...blobs.map(([u,v,w])=>w-Math.hypot(x+.5-u,y+.5-v)));
+ for(let k=0;k<5;k++){const ox=k*16,px=(x,y,col)=>{q.fillStyle=col;q.fillRect(ox+x,y,1,1)};
+  for(const[x,y]of[[7,15],[8,15],[7,14],[8,13],[6,13],[9,14],[5,12],[10,12]])px(x,y,'#5a3d22');
+  a=4242;for(let y=0;y<15;y++)for(let x=0;x<16;x++){const d=depth(x,y);if(d<0||(d<1&&r()<.35)||r()<.04)continue;
+   const l=(y<7?1:y>11?-1:0)+(x<7?.5:-.3)+r()*2.4-1.2;px(x,y,d<.8?'#1f4a1a':['#265a1f','#347328','#489032','#64ab40'][Math.max(0,Math.min(3,Math.round(1.6+l)))])}
+  if(k<4){const col=BC[60+k].map(v=>Math.min(255,v*255)|0);for(const[x,y]of[[4,8],[9,5],[11,10],[7,11],[2,11]]){q.fillStyle='rgb('+col+')';q.fillRect(ox+x,y,2,2);px(x,y,'rgba(255,255,255,.55)')}}}
+ for(let k=0;k<4;k++){const ox=80+k*16,col=SAPC[71+k],px=(x,y,v)=>{q.fillStyle='rgb('+col.map(n=>Math.min(255,n*v*255)|0)+')';q.fillRect(ox+x,y,1,1)};
+  q.fillStyle='#5a3d22';q.fillRect(ox+7,8,2,8);q.fillRect(ox+6,11,1,1);q.fillRect(ox+9,9,1,1);
+  a=99+k;for(const[u,v,w]of[[8,4.5,3.6],[4.5,9,2.6],[11.5,7.5,2.6]])for(let y=0;y<15;y++)for(let x=0;x<16;x++){const d=w-Math.hypot(x+.5-u,y+.5-v);if(d<0||(d<1&&r()<.3))continue;px(x,y,d<.8?.55:[.8,1,1.15,1.35][Math.min(3,(r()*3+(y<v?1:0))|0)])}}
+ const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;return t}
+function bushMesh(list,ox,oz){if(!list.length)return null;
+ if(!bushMat)bushMat=new THREE.MeshBasicMaterial({map:bushSkin(),alphaTest:.5,side:THREE.DoubleSide});
+ bushMat.color.copy(matL.color);const P=[],T=[],X=[];
+ for(const[x,y,z,b]of list)for(const[u,v]of[[0,1],[1,0]]){const n=P.length/3,k=b>70?b-66:b-60,u0=k/9+.0005,u1=(k+1)/9-.0005;
+  P.push(x+.02,y,z+.02+u*.96, x+.98,y,z+.02+v*.96, x+.98,y+.96,z+.02+v*.96, x+.02,y+.96,z+.02+u*.96);T.push(u0,0,u1,0,u1,1,u0,1);X.push(n,n+1,n+2,n,n+2,n+3)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(T,2));g.setIndex(X);g.computeBoundingSphere();
+ const m=new THREE.Mesh(g,bushMat);m.position.set(ox,0,oz);scene.add(m);return m}
 function disposeMesh(m){if(m){scene.remove(m);m.geometry.dispose()}}
 function buildMesh(ch){
- disposeMesh(ch.mesh);disposeMesh(ch.wmesh);disposeMesh(ch.gmesh);disposeMesh(ch.tmesh);disposeMesh(ch.lmesh);
- const d=ch.data,A1=[],C1=[],X1=[],A2=[],C2=[],X2=[],A3=[],C3=[],X3=[],S3=[],A4=[],C4=[],X4=[],T4=[],T1=[],T2=[],A5=[],C5=[],X5=[],T5=[],S5=[],ox=ch.cx*CS,oz=ch.cz*CS,gt=GT[ch.bi===6?0:ch.bi]||GT[0],gd=[.25,.55,.12,0,0,.6,.25,.5][ch.bi]||0,pineNear=!dim&&pineCenters().some(p=>Math.abs(p[0]-ox)<760&&Math.abs(p[1]-oz)<760);
+ disposeMesh(ch.mesh);disposeMesh(ch.wmesh);disposeMesh(ch.gmesh);disposeMesh(ch.tmesh);disposeMesh(ch.lmesh);disposeMesh(ch.bmesh);
+ const d=ch.data,A1=[],C1=[],X1=[],A2=[],C2=[],X2=[],A3=[],C3=[],X3=[],S3=[],A4=[],C4=[],X4=[],T4=[],T1=[],T2=[],A5=[],C5=[],X5=[],T5=[],S5=[],BU=[],ox=ch.cx*CS,oz=ch.cz*CS,gt=GT[ch.bi===6?0:ch.bi]||GT[0],gd=[.25,.55,.12,0,0,.6,.25,.5][ch.bi]||0,pineNear=!dim&&pineCenters().some(p=>Math.abs(p[0]-ox)<760&&Math.abs(p[1]-oz)<760);
  const mapleNear=!dim&&[[0,0],[15,0],[0,15],[15,15],[8,8]].some(q=>biomeAt(ox+q[0],oz+q[1])===6),mcache=new Map(),isMaple=(x,z)=>{if(!mapleNear)return false;const k=x*32+z;let v=mcache.get(k);if(v===undefined){v=biomeAt(ox+x,oz+z)===6;mcache.set(k,v)}return v};
  const TL=torchNear(ch.cx,ch.cz,1),tl=(px,py,pz)=>{let s=0;for(const t of TL){const d=Math.hypot(px-t[0],py-t[1],pz-t[2]);if(d<9)s+=(1-d/9)*(1-d/9)}return Math.min(1,s)};
  const op=(lx,ly,lz)=>{if(ly<0)return false;let b;if(lx>=-1&&lx<=CS&&lz>=-1&&lz<=CS)b=d[I(lx,ly,lz)];else{const cx=ch.cx+Math.floor(lx/CS),cz=ch.cz+Math.floor(lz/CS),c=chunks.get(cx*2000+cz);if(!c)return false;b=c.data[I(lx-(cx-ch.cx)*CS,ly,lz-(cz-ch.cz)*CS)]}b=b||0;
@@ -1220,8 +1239,8 @@ function buildMesh(ch){
   for(let j=1;j<segs-1;j+=2){const p=cxz(j),ang=j*2.4+ph,dx=Math.cos(ang),dz=Math.sin(ang),len=.5+hs(ox+x,y+j,oz+z)*.25,n=A3.length/3,t=j/segs,sw=Math.pow(t,1.2)*2.2+.4,pp=-dz*.14,qq=dx*.14;
    vertex(p[0],p[1],p[2],sw*.6,t);vertex(p[0]+dx*len*.5+pp,p[1]+.12,p[2]+dz*len*.5+qq,sw*1.1,t);vertex(p[0]+dx*len,p[1]+.38,p[2]+dz*len,sw*1.5,Math.min(1,t+.1));vertex(p[0]+dx*len*.5-pp,p[1]+.12,p[2]+dz*len*.5-qq,sw*1.1,t);X3.push(n,n+1,n+2,n,n+2,n+3)}};
  for(let y=0;y<=ch.maxY;y++)for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){
-  const b=d[I(x,y,z)];if(!b)continue;if(b>=71&&b<=74){const sc=SAPC[b];detailBox(x+.46,y,z+.46,.08,.32,.08,[.35,.25,.12]);detailBox(x+.25,y+.25,z+.25,.5,.32,.5,sc);detailBox(x+.35,y+.5,z+.35,.3,.22,.3,sc);regSap(ox+x,y,oz+z);continue}
-  if(b>=60&&b<=64){detailBox(x+.12,y,z+.12,.76,.55,.76,[.18,.45,.16]);detailBox(x+.25,y+.5,z+.25,.5,.25,.5,[.22,.52,.2]);if(b<64)for(const q of BP)detailBox(x+q[0],y+q[1],z+q[2],.13,.13,.13,BC[b]);if(b===64)regEmpty(ox+x,y,oz+z);continue}if(b===36){detailBox(x+.44,y,z+.44,.12,.62,.12,[.45,.3,.14]);detailBox(x+.4,y+.62,z+.4,.2,.2,.2,[4,2.6,.5]);continue}if(b===19){if(y===0||d[I(x,y-1,z)]!==19){let height=1;while(y+height<=ch.maxY&&d[I(x,y+height,z)]===19)height++;kelp(x,y,z,height)}}if(BEDB(b)){bedModel(x,y,z,b);continue}if(b===96||b===98){portalQuad(x,y,z,b);continue}const w=b===5||b===19,lf=b===7||b===10||b===18,wl=1;
+  const b=d[I(x,y,z)];if(!b)continue;if(b>=71&&b<=74){BU.push([x,y,z,b]);regSap(ox+x,y,oz+z);continue}
+  if(b>=60&&b<=64){BU.push([x,y,z,b]);if(b===64)regEmpty(ox+x,y,oz+z);continue}if(b===36){detailBox(x+.44,y,z+.44,.12,.62,.12,[.45,.3,.14]);detailBox(x+.4,y+.62,z+.4,.2,.2,.2,[4,2.6,.5]);continue}if(b===19){if(y===0||d[I(x,y-1,z)]!==19){let height=1;while(y+height<=ch.maxY&&d[I(x,y+height,z)]===19)height++;kelp(x,y,z,height)}}if(BEDB(b)){bedModel(x,y,z,b);continue}if(b===96||b===98){portalQuad(x,y,z,b);continue}const w=b===5||b===19,lf=b===7||b===10||b===18,wl=1;
   for(const f of FACES){
    const ny=y+f[1];if(ny<0)continue;const nb=d[I(x+f[0],ny,z+f[2])]||0;
    // Wate
@@ -1248,7 +1267,7 @@ function buildMesh(ch){
  const mk=(A,C,X,mat,S,T)=>{if(!X.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));
   g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));if(S)g.setAttribute('aSway',new THREE.Float32BufferAttribute(S,1));if(T)g.setAttribute('uv',new THREE.Float32BufferAttribute(T,2));g.setIndex(X);g.computeVertexNormals();g.computeBoundingSphere();
   const m=new THREE.Mesh(g,mat);m.position.set(ox,0,oz);if(mat===matS||mat===matL)m.layers.enable(1);if(ULT)ULT.dirty=true;scene.add(m);return m};
- ch.mesh=mk(A1,C1,X1,matS,null,T1);ch.wmesh=mk(A2,C2,X2,matW,null,T2);ch.gmesh=mk(A3,C3,X3,matG,S3);ch.tmesh=mk(A4,C4,X4,matT,null,T4);ch.lmesh=mk(A5,C5,X5,matL,S5,T5);if(ch.wmesh)ch.wmesh.renderOrder=1}
+ ch.mesh=mk(A1,C1,X1,matS,null,T1);ch.wmesh=mk(A2,C2,X2,matW,null,T2);ch.gmesh=mk(A3,C3,X3,matG,S3);ch.tmesh=mk(A4,C4,X4,matT,null,T4);ch.lmesh=mk(A5,C5,X5,matL,S5,T5);ch.bmesh=bushMesh(BU,ox,oz);if(ch.wmesh)ch.wmesh.renderOrder=1}
 let torchS=1;
 const chunks=new Map();let queue=[],lastC='',tCache=[],torchT=0;
 function torchNear(cx,cz,r){const out=[];for(let a=cx-r;a<=cx+r;a++)for(let b=cz-r;b<=cz+r;b++){const m=edits[dim].get(a*2000+b);if(!m)continue;
@@ -1259,13 +1278,13 @@ const held=()=>hotbar[sel]===36&&(creative||inv[36]>0);
 function scare(p){let best=null,bd=1e9;for(const t of tCache){const dx=p.x-t[0],dz=p.z-t[2],d=Math.hypot(dx,dz);if(d<10&&Math.abs(p.y-t[1])<12&&d<bd){bd=d;best=[dx/(d||1),dz/(d||1)]}}
  if(held()){const dx=p.x-pos.x,dz=p.z-pos.z,d=Math.hypot(dx,dz);if(d<7&&d<bd)best=[dx/(d||1),dz/(d||1)]}return best}
 function createChunk(cx,cz){const k=cx*2000+cz;if(chunks.has(k)||cx<0||cz<0||cx>=CN||cz>=CN)return;const ch=genChunk(cx,cz);chunks.set(k,ch);buildMesh(ch)}
-function clearChunks(){clearDrops();clearVillagers();clearTalls();clearGators();clearGhosts();for(const c of chunks.values()){disposeMesh(c.mesh);disposeMesh(c.wmesh);disposeMesh(c.gmesh);disposeMesh(c.tmesh);disposeMesh(c.lmesh)}chunks.clear();queue=[];lastC=''}
+function clearChunks(){clearDrops();clearVillagers();clearTalls();clearGators();clearGhosts();for(const c of chunks.values()){disposeMesh(c.mesh);disposeMesh(c.wmesh);disposeMesh(c.gmesh);disposeMesh(c.tmesh);disposeMesh(c.lmesh);disposeMesh(c.bmesh)}chunks.clear();queue=[];lastC=''}
 function ensure(){
  const pcx=Math.floor(pos.x/CS),pcz=Math.floor(pos.z/CS),key=pcx+','+pcz+','+R;if(key===lastC)return;lastC=key;queue=[];
  for(let dz=-R;dz<=R;dz++)for(let dx=-R;dx<=R;dx++){const d2=dx*dx+dz*dz,cx=pcx+dx,cz=pcz+dz;
   if(d2<=R*R&&cx>=0&&cz>=0&&cx<CN&&cz<CN&&!chunks.has(cx*2000+cz))queue.push([d2,cx,cz])}
  queue.sort((a,b)=>a[0]-b[0]);
- for(const[k,c]of chunks)if(Math.abs(c.cx-pcx)>R+1||Math.abs(c.cz-pcz)>R+1){disposeMesh(c.mesh);disposeMesh(c.wmesh);disposeMesh(c.gmesh);disposeMesh(c.tmesh);disposeMesh(c.lmesh);chunks.delete(k)}}
+ for(const[k,c]of chunks)if(Math.abs(c.cx-pcx)>R+1||Math.abs(c.cz-pcz)>R+1){disposeMesh(c.mesh);disposeMesh(c.wmesh);disposeMesh(c.gmesh);disposeMesh(c.tmesh);disposeMesh(c.lmesh);disposeMesh(c.bmesh);chunks.delete(k)}}
 function getBlock(x,y,z){if(y<0)return 9;const cx=Math.floor(x/CS),cz=Math.floor(z/CS),c=chunks.get(cx*2000+cz);return c?c.data[I(x-cx*CS,y,z-cz*CS)]||0:9}
 function setBlock(x,y,z,id,defer){
  if(isMP&&dim<2)outEdits.push([x,y,z,id+(dim?256:0),pid+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)]);
@@ -1982,7 +2001,7 @@ function env(dt){
  }
  scene.background.copy(tmp);scene.fog.color.copy(tmp);scene.fog.near=near;scene.fog.far=far;scene.fog.near=near;scene.fog.far=far;
  const lf=f*(1-rain*.25),cr=caveDark?(held()?.75:.28):dim===1?.95:dim===2?.5:.22+.78*lf,cg=caveDark?(held()?.62:.3):dim===1?.95:dim===2?.45:.25+.75*lf,cb=caveDark?(held()?.42:.34):dim===2?.6:dim?1:.38+.62*lf;
- for(const m of[matS,matG,matW,matT,matL,...litMats])m.color.setRGB(cr,cg,cb);
+ for(const m of[matS,matG,matW,matT,matL,...litMats,...(bushMat?[bushMat]:[])])m.color.setRGB(cr,cg,cb);
  const t=clock%1440,a=t<840?t/840*Math.PI:0,b=t>=840?(t-840)/600*Math.PI:0,cp=camera.position;
  sunM.visible=dim===1?true:dim===2?false:t<840;moonM.visible=!dim&&t>=840;
  sunM.position.set(cp.x+Math.cos(a)*320,cp.y+Math.sin(a)*320,cp.z+60);sunM.lookAt(cp);
@@ -3444,31 +3463,6 @@ $('sPerf').onchange=e=>perf(e.target.checked);
 if($('sPerf').checked)perf(true);
 setInterval(()=>{const v=dim?1:1-Math.round(dayF()*2)*.4;if(v===torchS)return;torchS=v;
  for(const[k,c]of chunks)if(torchNear(Math.floor(k/2000),k%2000,1).length)buildMesh(c)},500);
-const dogs=new Map();
-function mkDog(){
- const coat=top=>{const c=document.createElement('canvas');c.width=c.height=32;const q=c.getContext('2d');q.fillStyle='#1e1611';q.fillRect(0,0,32,32);
-  for(let i=0;i<32;i++)for(let j=0;j<32;j++){const w=(i+Math.round(Math.sin(j*.45)*2.2))%7,n=(i*31+j*17)%11;if((w<3&&n>1)||n===0){q.fillStyle=n>7?'#6b4a2e':n>3?'#573a23':'#43301f';q.fillRect(top?j:i,top?i:j,1,1)}}
-  const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.NearestFilter;return new THREE.MeshBasicMaterial({map:t})};
- const side=coat(false),back=coat(true),fur=[side,side,back,back,side,side],col=k=>new THREE.MeshBasicMaterial({color:k}),g=new THREE.Group();
- const box=(w,h,d,x,y,z,m,to=g)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||fur);b.position.set(x,y,z);to.add(b);return b};
- box(.42,.4,.86,0,.62,0);box(.36,.34,.34,0,.92,.52);box(.22,.18,.22,0,.85,.77);box(.1,.07,.05,0,.91,.89,col(0x0c0a09));box(.1,.04,.12,0,.74,.8,col(0xc4606a));
- for(const s of[-1,1]){box(.07,.24,.17,s*.21,.91,.48).rotation.z=s*.3;box(.06,.05,.03,s*.1,.98,.7,col(0x3a2410))}
- box(.4,.09,.3,0,.79,.4,col(0x4a2e22));box(.08,.09,.04,0,.7,.56,col(0xc8c8c8));
- box(.09,.09,.55,0,.74,-.65).rotation.x=-.25;
- g.userData.legs=[[-1,1],[1,1],[1,-1],[-1,-1]].map(([sx,sz])=>{const p=new THREE.Group();p.position.set(sx*.14,.46,sz*.3);box(.13,.46,.14,0,-.23,0,0,p);g.add(p);return p});
- const tag=nameTag('Gravy');tag.position.y=1.45;tag.scale.set(2,.31,1);g.add(tag);return g}
-function dogHome(d){const{V}=d;d.x=V.x+1.5;d.z=V.z+1.5;d.y=V.gy+1}
-function dogTick(dt){
- for(const[id,d]of dogs)if(!vilSpawned.has(id)){scene.remove(d.m);dogs.delete(id)}
- for(const id of vilSpawned){if(id==='city'||dogs.has(id)||places().cell.get(id).t)continue;const[a,b]=id.split(',').map(Number),d={V:villageOf(a,b),m:mkDog(),p:0,h:Math.abs(a*31+b*17)};dogHome(d);scene.add(d.m);dogs.set(id,d)}
- for(const d of dogs.values()){const{V,m}=d;
-  if(Math.hypot(d.x-V.x,d.z-V.z)>24||Math.abs(d.y-V.gy-1)>6)dogHome(d);
-  const n=Math.floor(srvNow()/7000)+d.h,a=n*2.4,r=3+(n*5)%11,dx=V.x+Math.cos(a)*r-d.x,dz=V.z+Math.sin(a)*r-d.z,l=Math.hypot(dx,dz);
-  let moving=false;if(l>.4){const nx=d.x+dx/l*1.6*dt,nz=d.z+dz/l*1.6*dt,gy=groundY(nx,d.y,nz);if(gy!==null&&Math.abs(gy-d.y)<=1.2){d.x=nx;d.z=nz;d.y=gy;moving=true}m.rotation.y=Math.atan2(dx,dz)}
-  d.p+=moving?dt*9:0;m.userData.legs.forEach((g,i)=>g.rotation.x=moving?Math.sin(d.p+(i%2)*Math.PI)*.6:0);m.position.set(d.x,d.y,d.z)}}
-const vTick0=villagerTick,vClear0=clearVillagers;
-villagerTick=(dt,L)=>{vTick0(dt,L);dogTick(dt)};
-clearVillagers=()=>{vClear0();for(const d of dogs.values())scene.remove(d.m);dogs.clear()};
 document.head.insertAdjacentHTML('beforeend',`<style>
 #tut{top:10px;left:10px;bottom:10px;width:350px;padding:10px;border:4px solid #141414;box-shadow:inset 3px 3px 0 #ffffff30,inset -3px -3px 0 #0008;color:#fff;text-shadow:2px 2px 0 #000}
 #tut h2{margin:0;padding:8px;text-align:center;font-weight:400;color:#fff;background:var(--stone) #777;background-size:64px;image-rendering:pixelated;border:3px solid #141414;box-shadow:inset 3px 3px 0 #c9c9c9a0,inset -3px -3px 0 #2a2a2ac0}
