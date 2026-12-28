@@ -229,6 +229,10 @@ input[type=checkbox]:checked{background:var(--red);box-shadow:inset 0 0 0 3px va
 #start .startMenu{border-color:var(--line);border-width:4px}
 #grid,#chestItems,#chestSlots,#invHot,#chestHot,#craft,.wcol,#avatar,#recInfo,.gridMsg{background-color:var(--dark);color:var(--ink);text-shadow:none;border:2px solid var(--line)}
 #recInfo .ing,#recInfo .ri{color:var(--ink);text-shadow:none}
+#wc #wl{background:#2b1d10!important}
+#wc #wl,#wc #wl *{color:#fff!important;text-shadow:1px 1px 0 #000!important;opacity:1!important}
+#chatLog{background:#2b1d10}
+#chatLog,#chatLog .m,#chatLog .m b,#chatLog .sys{color:#fff}
 </style>
 </head><body>
 <canvas id="c"></canvas><div id="uw"></div><div id="fade"></div><div id="hud"></div><div id="cross">+</div><div id="hp"></div><div id="hotbar"></div><div id="msg"></div><div id="bossBar"><span>the Giant one</span><div></div></div><div id="end" class="ov hidden"><h1>the world is finally free!</h1><p>the giant one has fallen</p><button class="btn" id="bEnd">Keep on going</button></div><div id="mpbar"></div><div id="tutHint">T for tutorial</div><div id="tut"><h2 id="tutT"></h2><div id="tutB"></div><div id="tutF"></div></div><div id="cBars"><i></i><i></i></div><div id="cFade"></div><div id="cText"></div><div id="cSkip">Enter: skip</div>
@@ -325,6 +329,8 @@ function rawH(x,z){
  if(mm>0){const r=1-Math.abs(2*fbm(x*.0035+9,z*.0035+4,4)-1);const wx=x+(fbm(x*.006,z*.006+80,3)-.5)*150,wz=z+(fbm(x*.006+40,z*.006,3)-.5)*150;let rg=0,am=.62,fq=.0042,prev=1;for(let o=0;o<4;o++){let v=1-Math.abs(2*n2(wx*fq+o*31,wz*fq-o*17)-1);v*=v;rg+=v*am*prev;prev=cl(v*1.6,0,1);am*=.5;fq*=2.15}
  const pk=8+84*Math.pow(cl(rg,0,1),1.25)+(r-.5)*16+(fbm(x*.045,z*.045,3)-.5)*11,step=pk/9,cliff=(Math.floor(step)+sm(cl((step%1-.3)/.45,0,1)))*9;h+=mm*(pk+(cliff-pk)*sm(cl((n2(x*.004+7,z*.004)-.45)/.2,0,1)))}
  if(mm===0&&land>.9){const sp=n2(x*.03+55,z*.03);if(sp>.78&&biomeAt(x,z)===5)h+=(SEA-5-h)*sm(cl((sp-.78)/.08,0,1))}
+ if(land>.5){let w=0;for(const[u,v]of[[0,0],[26,0],[-26,0],[0,26],[0,-26]])if(biomeAt(x+u,z+v)===5)w+=.2;
+  if(w){const bog=SEA+.4+(n2(x*.055+19,z*.055)-.47)*6+(n2(x*.17,z*.17+4)-.5)*1.6;h+=(bog-h)*sm(cl(w*1.25,0,1))*sm(cl((land-.5)/.4,0,1))}}
  if(land>.85&&mm<.25&&n2(x*.00014+200,z*.00014-500)>.70){const d=Math.abs(fbm(x*.0008+640,z*.0008-320,3)-.5);if(d<.012)h=Math.min(h,SEA-4+d/.012*18)}
  const k=h>SEA+1?mesaK(x,z):0;if(k>0){const n=fbm(x*.016+40,z*.016-70,3),e=sm(cl((n-.57)/.03,0,1)),skirt=sm(cl((n-.47)/.1,0,1));h=h*(1-k)+(SEA+5+skirt*8+e*(20+Math.floor(n2(x*.05,z*.05)*7)))*k}
  return Math.floor(cl(h,3,H-12))}
@@ -342,6 +348,7 @@ function pineAt(x,z){const c=pineCenters();for(const p of c){const dx=x-p[0],dz=
 function biomeAt(x,z){if(pineAt(x,z))return 7;const t=fbm(x*.0006+1000,z*.0006+777,3),w=fbm(x*.0008-400,z*.0008+250,3);return t<.42?3:mesaK(x,z)>.5?8:(t>.6&&w<.52)?4:(t>.5&&w>.58)?5:fbm(x*.0009+2500,z*.0009-1300,3)>.62?6:w>.55?2:w<.45?1:0}
 function surf(x,z,h,sl,bi){
  const bd=Math.hypot(x-CX,z-CX);if(false){const q=n2(x*.08,z*.08);return q>.68?93:q>.4?100:101}
+ if(bi===5&&h>=SEA-3&&h<=SEA+2)return h>=SEA?1:2;
  if(h<=SEA+2)return h<14?3:(h<SEA-12?2:4);
  if(h>100+n2(x*.1,z*.1)*10)return 8;
  if((h>78&&sl>=2)||h>92)return 3;
@@ -849,7 +856,7 @@ function genChunk(cx,cz){
   if(id===6?(o===0||o===7||o===10):o===0)data[i]=id};
  for(let z=oz-4;z<oz+20;z++)for(let x=ox-4;x<ox+20;x++){
   if(x<0||z<0||x>=W||z>=W)continue;const r=hs(x,7,z);if(r>=.05)continue;
-  if(V&&Math.hypot(x-V.x,z-V.z)<52)continue;if(cityNear(x,z))continue;const h=hAt(x,z);if(h<=SEA+2||h>75)continue;const b2=biomeAt(x,z);
+  if(V&&Math.hypot(x-V.x,z-V.z)<52)continue;if(cityNear(x,z))continue;const h=hAt(x,z),b2=biomeAt(x,z);if(h<(b2===5?SEA:SEA+3)||h>75)continue;
   if(r>=[.003,.0002,.03,.007,0,.045,.022,.011][b2]||surf(x,z,h,0,b2)!==(b2===3?8:1))continue;
   if(trail(x,z).d<3.5)continue;
   const palm=b2===5&&h<SEA+7&&hs(x,11,z)<.6,th=b2===7?13+(hs(x,12,z)*9|0):(b2===3?5:palm?6:b2===5?5:b2===6?6:4)+(hs(x,9,z)*5|0)+1;
@@ -869,9 +876,9 @@ function genChunk(cx,cz){
   else for(let y=h+th-2;y<=h+th+1;y++){const rad=y>=h+th?1:2;for(let dz=-rad;dz<=rad;dz++)for(let dx=-rad;dx<=rad;dx++){
     if(Math.abs(dx)===rad&&Math.abs(dz)===rad&&hs(x+dx,y,z+dz)<.5)continue;leaf(x+dx,y,z+dz,7)}}
   for(let y=h+1;y<=h+th;y++)put(x,y,z,6)}
- for(let lz=-1;lz<=CS;lz++)for(let lx=-1;lx<=CS;lx++){const x=ox+lx,z=oz+lz;if(x<0||z<0||x>=W||z>=W)continue;const r=hs(x,5,z);if(r>=.0035)continue;
-  const h=hAt(x,z);if(h<=SEA+2||h>76||data[I(lx,h+1,lz)]!==0||(V&&Math.hypot(x-V.x,z-V.z)<34)||cityNear(x,z))continue;const b2=biomeAt(x,z);
-  if(r>=[.0014,0,.0016,.0014,0,.0025,.0016,.03][b2]||data[I(lx,h,lz)]!==(b2===3?8:1))continue;
+ for(let lz=-1;lz<=CS;lz++)for(let lx=-1;lx<=CS;lx++){const x=ox+lx,z=oz+lz;if(x<0||z<0||x>=W||z>=W)continue;const r=hs(x,5,z);if(r>=.16)continue;
+  const h=hAt(x,z),b2=biomeAt(x,z);if(h<(b2===5?SEA:SEA+3)||h>76||data[I(lx,h+1,lz)]!==0||(V&&Math.hypot(x-V.x,z-V.z)<34)||cityNear(x,z))continue;
+  if(r>=[.0014,0,.0016,.0014,0,.075,.0016,.03][b2]||data[I(lx,h,lz)]!==(b2===3?8:1))continue;
   data[I(lx,h+1,lz)]=b2===3?61:b2===5?(hs(x,6,z)<.25?60:63):b2===6?(hs(x,6,z)<.55?60:63):b2===2?(hs(x,6,z)<.3?60:62):(hs(x,6,z)<.25?62:60)}
  {const cm=cityFill(data,ox,oz,hAt);if(cm){mx=Math.max(mx,cm);for(const c of cityLayout().chests)if(c[0]>=ox&&c[0]<ox+CS&&c[2]>=oz&&c[2]<oz+CS){const key=chestKey(c[0],c[1],c[2]);if(!chestData.has(key))chestData.set(key,lootFor(c))}}}
  if(!dim&&!V)pineDecor(put,hAt,ox,oz,v=>mx=Math.max(mx,v));}
@@ -1245,12 +1252,12 @@ function bushMesh(list,ox,oz){if(!list.length)return null;
 function disposeMesh(m){if(m){scene.remove(m);m.geometry.dispose()}}
 function buildMesh(ch){
  disposeMesh(ch.mesh);disposeMesh(ch.wmesh);disposeMesh(ch.gmesh);disposeMesh(ch.tmesh);disposeMesh(ch.lmesh);disposeMesh(ch.bmesh);
- const d=ch.data,A1=[],C1=[],X1=[],A2=[],C2=[],X2=[],A3=[],C3=[],X3=[],S3=[],A4=[],C4=[],X4=[],T4=[],T1=[],T2=[],A5=[],C5=[],X5=[],T5=[],S5=[],BU=[],ox=ch.cx*CS,oz=ch.cz*CS,gt=GT[ch.bi===6?0:ch.bi]||GT[0],gd=[.25,.55,.12,0,0,.6,.25,.5][ch.bi]||0,pineNear=!dim&&pineCenters().some(p=>Math.abs(p[0]-ox)<760&&Math.abs(p[1]-oz)<760);
+ const d=ch.data,A1=[],C1=[],X1=[],A2=[],C2=[],X2=[],A3=[],C3=[],X3=[],S3=[],A4=[],C4=[],X4=[],T4=[],T1=[],T2=[],A5=[],C5=[],X5=[],T5=[],S5=[],BU=[],ox=ch.cx*CS,oz=ch.cz*CS,gt=GT[ch.bi===6?0:ch.bi]||GT[0],gd=[.25,.55,.12,0,0,.75,.25,.5][ch.bi]||0,pineNear=!dim&&pineCenters().some(p=>Math.abs(p[0]-ox)<760&&Math.abs(p[1]-oz)<760);
  const mapleNear=!dim&&[[0,0],[15,0],[0,15],[15,15],[8,8]].some(q=>biomeAt(ox+q[0],oz+q[1])===6),mcache=new Map(),isMaple=(x,z)=>{if(!mapleNear)return false;const k=x*32+z;let v=mcache.get(k);if(v===undefined){v=biomeAt(ox+x,oz+z)===6;mcache.set(k,v)}return v};
  const TL=torchNear(ch.cx,ch.cz,1),tl=(px,py,pz)=>{let s=0;for(const t of TL){const d=Math.hypot(px-t[0],py-t[1],pz-t[2]);if(d<9)s+=(1-d/9)*(1-d/9)}return Math.min(1,s)};
  const op=(lx,ly,lz)=>{if(ly<0)return false;let b;if(lx>=-1&&lx<=CS&&lz>=-1&&lz<=CS)b=d[I(lx,ly,lz)];else{const cx=ch.cx+Math.floor(lx/CS),cz=ch.cz+Math.floor(lz/CS),c=chunks.get(cx*2000+cz);if(!c)return false;b=c.data[I(lx-(cx-ch.cx)*CS,ly,lz-(cz-ch.cz)*CS)]}b=b||0;
   return b!==0&&b!==5&&b!==19&&b!==36&&b!==96&&b!==98&&(b<60||b>64)&&(b<71||b>74)&&!BEDB(b)};
- const tuft=(x,y,z,r,g,b)=>{for(let k=0;k<3;k++){const a=k*2.09+hs(x,y,z+k)*2,ca=Math.cos(a),sa=Math.sin(a),px=x+.15+hs(x+k,y,z)*.7,pz=z+.15+hs(x,y+k,z)*.7,hh=.5+hs(x,k,z)*.5,n=A3.length/3;
+ const tuft=(x,y,z,r,g,b)=>{for(let k=0;k<3;k++){const a=k*2.09+hs(x,y,z+k)*2,ca=Math.cos(a),sa=Math.sin(a),px=x+.15+hs(x+k,y,z)*.7,pz=z+.15+hs(x,y+k,z)*.7,hh=(.5+hs(x,k,z)*.5)*(ch.bi===5?1.7:1),n=A3.length/3;
   A3.push(px-ca*.1,y,pz-sa*.1,px+ca*.1,y,pz+sa*.1,px+(hs(x,y,z)-.5)*.3,y+hh,pz+(hs(z,y,x)-.5)*.3);
   C3.push(r*.55,g*.55,b*.55,r*.55,g*.55,b*.55,r*1.15,g*1.15,b*1.15);S3.push(0,0,1);X3.push(n,n+1,n+2)}};
  const detailBox=(x,y,z,w,h,l,c)=>{for(const f of FACES){const n=A1.length/3;for(const q of f[4]){A1.push(x+q[0]*w,y+q[1]*h,z+q[2]*l);C1.push(c[0]*f[3],c[1]*f[3],c[2]*f[3]);T1.push(.5/ATLAS.W,1-.5/ATLAS.H)}X1.push(n,n+1,n+2,n,n+2,n+3)}};
@@ -1341,7 +1348,7 @@ function farTrees(tx,tz){const P3=[],C=[],ix=[];
  const keys=[],FC=[[[0,1,0],[0,1,1],[1,1,1],[1,1,0],1],[[0,0,0],[0,1,0],[1,1,0],[1,0,0],.8],[[1,0,1],[1,1,1],[0,1,1],[0,0,1],.8],[[0,0,1],[0,1,1],[0,1,0],[0,0,0],.66],[[1,0,0],[1,1,0],[1,1,1],[1,0,1],.66]];
  const cube=(x0,y0,z0,w,h,d,c,key,from)=>{for(const F of FC.slice(from)){const n=P3.length/3;for(let q=0;q<4;q++){const v=F[q];P3.push(x0+v[0]*w,y0+v[1]*h,z0+v[2]*d);C.push(c[0]*F[4],c[1]*F[4],c[2]*F[4])}ix.push(n,n+1,n+2,n,n+2,n+3);keys.push(key,key)}};
  for(let z=tz*FT;z<tz*FT+FT;z++)for(let x=tx*FT;x<tx*FT+FT;x++){const r=hs(x,7,z);if(r>=.05||cityNear(x,z))continue;const b=biomeAt(x,z);if(r>=[.003,.0002,.03,.007,0,.045,.022,.011][b])continue;
-  const h=heightAt(x,z);if(h<=SEA+2||h>75||surf(x,z,h,0,b)!==(b===3?8:1)||trail(x,z).d<3.5)continue;
+  const h=heightAt(x,z);if(h<(b===5?SEA:SEA+3)||h>75||surf(x,z,h,0,b)!==(b===3?8:1)||trail(x,z).d<3.5)continue;
   const pine=b===7,th=pine?13+(hs(x,12,z)*9|0):(b===3?5:b===2?4:6)+(hs(x,9,z)*5|0)+1,leaf=blockColor(pine||b===3?10:7,pine||b===3?10:7),key=(x>>4)*2000+(z>>4),top=h+th+1;
   cube(x,h-2,z,1,th+1,1,[.24,.15,.08],key,1);
   if(pine){cube(x-3,h+4,z-3,7,3,7,leaf,key,0);cube(x-2,h+7,z-2,5,top-h-10,5,leaf,key,0);cube(x-1,top-3,z-1,3,4,3,leaf,key,0)}
@@ -1544,6 +1551,7 @@ function earthy(cv,skip){const g=cv.getContext('2d'),im=g.getImageData(0,0,cv.wi
   (l>200&&Math.max(d[n],d[n+1],d[n+2])-Math.min(d[n],d[n+1],d[n+2])<45?[.985,1,1.015]:[1.01,.98,.92]).forEach((w,k)=>{d[n+k]=Math.min(255,((d[n+k]+(l-d[n+k])*.26-128)*.94+125)*w*f)})}
  g.putImageData(im,0,0);return cv}
 GT.forEach(G=>{const l=G[0]*.3+G[1]*.59+G[2]*.11;for(let k=0;k<3;k++)G[k]+=(l-G[k])*.22});
+[.8,.84,.66].forEach((v,k)=>GT[5][k]*=v);
 const ATL_IDS=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,35,65,66,67,99,100,101,102,103,104,105,120,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164],
 ATLAS=(()=>{const N=16,rows=Math.ceil(((ATL_IDS.length+GVAR.length)*3+1)/N),cv=document.createElement('canvas');cv.width=N*16;cv.height=rows*16;const g=cv.getContext('2d');
  g.fillStyle='#fff';g.fillRect(0,0,16,16);const map={};let i=1;
@@ -2123,6 +2131,7 @@ function env(dt){
    victoryRainbows.lookAt(camera.position);
   }
  }
+ if(!dim&&!underwater&&biomeAt(Math.floor(pos.x),Math.floor(pos.z))===5)tmp.lerp(new THREE.Color(.36*f,.42*f,.3*f),.5);
  if(!dim&&!underwater){const l=tmp.r*.3+tmp.g*.59+tmp.b*.11;tmp.lerp(new THREE.Color(l*.98,l,l*1.02),.38)}
  scene.background.copy(tmp);scene.fog.color.copy(tmp);scene.fog.near=near;scene.fog.far=far;scene.fog.near=near;scene.fog.far=far;
  const lf=f*(1-rain*.25),cr=caveDark?(held()?.75:.28):dim===1?.95:dim===2?.5:.22+.78*lf,cg=caveDark?(held()?.62:.3):dim===1?.95:dim===2?.45:.25+.75*lf,cb=caveDark?(held()?.42:.34):dim===2?.6:dim?1:.38+.62*lf;
@@ -2295,7 +2304,7 @@ function tallTick(dt,f,L){tallT-=dt;
   m.rotation.y=Math.atan2(dx,dz);animChar(m,sp,dt);
   if(d<2.3&&Math.abs(p.y-m.position.y)<4){t.cd-=dt;if(t.cd<=0){t.cd=1.4;hurtP(p,3)}}}}
 function gatorTick(dt,L){gatorT-=dt;
- if(L.length&&gatorT<=0){gatorT=12;const p=L[Math.random()*L.length|0];if(gators.length<1+(L.length>>1)&&biomeAt(p.x,p.z)===5&&Math.random()<.14){
+ if(L.length&&gatorT<=0){gatorT=3;const p=L[Math.random()*L.length|0];if(gators.length<5+L.length&&biomeAt(p.x,p.z)===5&&Math.random()<.75){
   for(let n=0;n<10;n++){const a=Math.random()*6.28,d=14+Math.random()*22,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(x<2||z<2||x>=W-2||z>=W-2)continue;const h=heightAt(x,z);
    if(h<SEA-2||h>SEA+2||biomeAt(x,z)!==5)continue;const m=mkGator(),gy=h+1;m.position.set(x,Math.max(gy,SEA+.9)-.2,z);scene.add(m);gators.push({m,hp:14,cd:0,gy,id:nid()});break}}}
  for(let i=gators.length-1;i>=0;i--){const q=gators[i],m=q.m,p=nearestP(m.position.x,m.position.z,L);if(!p){if(!q.keep){scene.remove(m);gators.splice(i,1)}continue}
@@ -3742,4 +3751,6 @@ $('sLoud').oninput=e=>setVolume((e.target.value/50)**2);
 {const ids=['sPerf','sRd','sFov','sSens','sSh','sUltra','sUV','sMus2','sLoud'];let saved={};try{saved=JSON.parse(localStorage.bw_settings||'{}')}catch(e){}
 for(const id of ids){const el=$(id),box=el.type==='checkbox',type=box?'change':'input';if(id in saved){if(box)el.checked=saved[id];else el.value=saved[id];el.dispatchEvent(new Event(type))}
  el.addEventListener(type,()=>{for(const i of ids){const o=$(i);saved[i]=o.type==='checkbox'?o.checked:o.value}try{localStorage.bw_settings=JSON.stringify(saved)}catch(e){}})}}
+{const el=$('sRd'),keep=()=>{try{localStorage.bw_rd=el.value}catch(e){}},apply=()=>{try{const v=+localStorage.bw_rd;if(v>=3){el.value=v;R=+el.value}}catch(e){}};
+el.addEventListener('input',keep);el.addEventListener('change',keep);$('sPerf').addEventListener('change',keep);apply();addEventListener('load',apply);addEventListener('pageshow',apply)}
 </script></body></html>
