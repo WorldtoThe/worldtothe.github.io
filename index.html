@@ -247,6 +247,7 @@ input[type=checkbox]:checked{background:var(--red);box-shadow:inset 0 0 0 3px va
 <div id="bookUI" class="ov hidden"><div class="box" style="width:min(680px,92vw)"><h2 id="bkT"></h2><div id="bkX"></div><br><button class="btn" onclick="closePanel()">Close</button></div></div>
 <div id="map" class="ov hidden"><div class="box"><h2>The known world</h2><canvas id="mc" width="640" height="640"></canvas><p id="mi"><small>Right-click to drop or remove a pin · M to close</small></p></div></div>
 <div id="set" class="ov hidden"><div class="box"><h2>Settings</h2>
+<div class="row">Volume <input id="sLoud" type="range" min="0" max="100" value="50"></div>
 <div class="row">Use music 2 <input id="sMus2" type="checkbox"></div>
 <div class="row">Low-end PC mode <input id="sPerf" type="checkbox"></div>
 <div class="row">Render distance <input id="sRd" type="range" min="3" max="50" value="8"></div>
@@ -257,6 +258,12 @@ input[type=checkbox]:checked{background:var(--red);box-shadow:inset 0 0 0 3px va
 <div class="row">Smooth shadows (slower) <input id="sUltra" type="checkbox"></div>
 <div class="row">Ultra visuals (slower) <input id="sUV" type="checkbox"></div>
 <button class="btn" onclick="closePanel()">Back</button></div></div>
+<script>
+window.gameVol=1;try{const v=JSON.parse(localStorage.bw_settings||'{}').sLoud;if(v!==undefined)gameVol=(v/50)**2}catch(e){}
+{const outs=new Map(),connect=AudioNode.prototype.connect;
+AudioNode.prototype.connect=function(to,...a){if(to instanceof AudioDestinationNode){let g=outs.get(this.context);if(!g){g=this.context.createGain();g.gain.value=gameVol;const c=this.context.createDynamicsCompressor();c.threshold.value=-6;c.knee.value=4;c.ratio.value=16;c.attack.value=.003;connect.call(g,c);connect.call(c,to);outs.set(this.context,g)}connect.call(this,g,...a);return to}return connect.call(this,to,...a)};
+window.setVolume=v=>{gameVol=v;for(const g of outs.values())g.gain.value=v}}
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -1361,7 +1368,7 @@ function ensure(){
  for(const[k,c]of chunks)if(Math.abs(c.cx-pcx)>fullR()+1||Math.abs(c.cz-pcz)>fullR()+1){disposeMesh(c.mesh);disposeMesh(c.wmesh);disposeMesh(c.gmesh);disposeMesh(c.tmesh);disposeMesh(c.lmesh);disposeMesh(c.bmesh);chunks.delete(k)}}
 function getBlock(x,y,z){if(y<0)return 9;const cx=Math.floor(x/CS),cz=Math.floor(z/CS),c=chunks.get(cx*2000+cz);return c?c.data[I(x-cx*CS,y,z-cz*CS)]||0:9}
 function setBlock(x,y,z,id,defer){
- if(isMP&&dim<2)outEdits.push([x,y,z,id+(dim?256:0),pid+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)]);
+ if(isMP)outEdits.push([x,y,z,id+dim*256,pid+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)]);
  const cx=Math.floor(x/CS),cz=Math.floor(z/CS),lx=x-cx*CS,lz=z-cz*CS,L=[[cx,cz,lx,lz]];
  if(lx===0)L.push([cx-1,cz,CS,lz]);if(lx===CS-1)L.push([cx+1,cz,-1,lz]);if(lz===0)L.push([cx,cz-1,lx,CS]);if(lz===CS-1)L.push([cx,cz+1,lx,-1]);
  for(const[a,b,u,v]of L){if(a<0||b<0||a>=CN||b>=CN)continue;const k=a*2000+b,i=I(u,y,v);
@@ -1761,7 +1768,7 @@ function fmGet(m){let s=FM[m];if(s)return s;const url=(MUSIC_FILES[m]||'').trim(
 function fileMusicTick(){let hold=false;const cur=moodNow();
  for(const m of['day','night','moon','peg','water']){if(!(MUSIC_FILES[m]||'').trim())continue;const s=fmGet(m);if(s.fail||!s.a)continue;const want=!music2&&m===cur;
   if(want&&s.a.paused&&performance.now()-fmTry>1200){fmTry=performance.now();try{const p=s.a.play();if(p&&p.catch)p.catch(err=>{if(err&&err.name==='NotSupportedError')s.fail=true})}catch(e){s.fail=true}}
-  const target=want&&s.ok?MUSIC_VOLUME:0;s.v+=(target-s.v)*.12;if(Math.abs(target-s.v)<.002)s.v=target;try{s.a.volume=cl(s.v,0,1)}catch(e){}
+  const target=want&&s.ok?MUSIC_VOLUME:0;s.v+=(target-s.v)*.12;if(Math.abs(target-s.v)<.002)s.v=target;try{s.a.volume=cl(s.v*gameVol,0,1)}catch(e){}
   if(!want&&s.v===0&&!s.a.paused)s.a.pause();
   if(want&&s.ok&&s.v>MUSIC_VOLUME*.25)hold=true}
  fmHold=hold;if(pegHum&&musicCtx){try{pegHum.g.gain.setTargetAtTime(hold&&cur==='peg'?0:.035,musicCtx.currentTime,.4)}catch(e){}}}
@@ -1877,7 +1884,7 @@ function mineTick(dt){atkCd=Math.max(0,atkCd-dt);if(!locked)mouseL=false;
 addEventListener('mouseup',e=>{if(e.button===0){mouseL=false;mining=null}});
 //dropped item
 function addDrop(id,qty,x,y,z,age){const m=new THREE.Mesh(dropGeo,dropMat(id));m.position.set(x,y,z);scene.add(m);drops.push({id,qty,x,y,z,age:age||0,vx:0,vy:0,vz:0,m})}
-function dropNet(e){if(mpLive()&&!dim){e.did=nid();mpSend('drop',{did:e.did,d:dim,id:e.id,qty:e.qty,x:e.x,y:e.y,z:e.z,vx:e.vx,vy:e.vy,vz:e.vz})}}
+function dropNet(e){if(mpLive()){e.did=nid();mpSend('drop',{did:e.did,d:dim,id:e.id,qty:e.qty,x:e.x,y:e.y,z:e.z,vx:e.vx,vy:e.vy,vz:e.vz})}}
 function spawnDrop(id,qty,x,y,z){if(!mpLive())for(const e of drops)if(e.id===id&&e.age>.6&&Math.hypot(e.x-x,e.z-z)<.7&&Math.abs(e.y-y)<1.2){e.qty+=qty;return}
  if(drops.length>=200){const o=drops.shift();scene.remove(o.m)}addDrop(id,qty,x,y,z,0);const e=drops[drops.length-1];e.vx=(Math.random()-.5)*2.2;e.vz=(Math.random()-.5)*2.2;e.vy=2.5;dropNet(e)}
 function clearDrops(){for(const e of drops)scene.remove(e.m);drops.length=0}
@@ -3566,7 +3573,7 @@ async function join(a){try{
  waiting=true;wait.style.display='flex';await poll();ping();
 }catch(e){$('we').textContent=e.message}}
 $('wlog').onclick=()=>join('login');$('wsig').onclick=()=>join('signup');
-function edit(x,y,z,c){const d=dim,n=outEdits.length;dim=c>255?1:0;if(d===dim)setBlock(x,y,z,c&255);else{const k=Math.floor(x/CS)*2000+Math.floor(z/CS);if(!edits[dim].has(k))edits[dim].set(k,new Map());edits[dim].get(k).set(I(x-Math.floor(x/CS)*CS,y,z-Math.floor(z/CS)*CS),c&255)}dim=d;outEdits.length=n}
+function edit(x,y,z,c){const d=dim,n=outEdits.length;dim=c>>8;if(d===dim)setBlock(x,y,z,c&255);else{const k=Math.floor(x/CS)*2000+Math.floor(z/CS);if(!edits[dim].has(k))edits[dim].set(k,new Map());edits[dim].get(k).set(I(x-Math.floor(x/CS)*CS,y,z-Math.floor(z/CS)*CS),c&255)}dim=d;outEdits.length=n}
 function recv(ev,p){
  if(ev==='plane'){if(!flying||flying.k!==p.k)setPlane(p);return}
  if(ev==='poke'){if(!p.n||p.n===me.name)ping();return}
@@ -3586,7 +3593,7 @@ setInterval(()=>{if(!isMP)return;
  const p=[pos.x,pos.y,pos.z].map(v=>+v.toFixed(2)),s=p+','+yaw.toFixed(1)+dim;
  if(!waiting&&(s!==lastP||++beat>15)){lastP=s;beat=0;mpSend('pos',{n:me.name,c:myChar,r:me.role,p,y:yaw,d:dim})}
  const put={};
- if(outEdits.length){const l=outEdits.splice(0,300).map(e=>e.slice(0,4));mpSend('blk',{l});for(const e of l)put['b'+e[0]+','+e[1]+','+e[2]+(e[3]>255?'m':'')]=e}
+ if(outEdits.length){const l=outEdits.splice(0,300).map(e=>e.slice(0,4));mpSend('blk',{l});for(const e of l)put['b'+e[0]+','+e[1]+','+e[2]+(e[3]>511?'p':e[3]>255?'m':'')]=e}
  for(const[k,v]of chestData){const j=JSON.stringify(v);if(k in seenC&&seenC[k]!==j){mpSend('chest',{k,v});put['c'+k]=v}seenC[k]=j}
  if(Object.keys(put).length)api('put',me.token,put).catch(e=>say(e.message))},120);
 function obey(c){if(c.do==='kick')return location.reload();if(waiting)return;
@@ -3728,4 +3735,8 @@ $('goSP').onclick=()=>menuPage(1);$('goMP').onclick=()=>menuPage(2);menuBack.onc
 $('bNew').addEventListener('click',()=>menuPage(0));
 menuPage(0);
 requestAnimationFrame(loop);
+$('sLoud').oninput=e=>setVolume((e.target.value/50)**2);
+{const ids=['sPerf','sRd','sFov','sSens','sSh','sUltra','sUV','sMus2','sLoud'];let saved={};try{saved=JSON.parse(localStorage.bw_settings||'{}')}catch(e){}
+for(const id of ids){const el=$(id),box=el.type==='checkbox',type=box?'change':'input';if(id in saved){if(box)el.checked=saved[id];else el.value=saved[id];el.dispatchEvent(new Event(type))}
+ el.addEventListener(type,()=>{for(const i of ids){const o=$(i);saved[i]=o.type==='checkbox'?o.checked:o.value}try{localStorage.bw_settings=JSON.stringify(saved)}catch(e){}})}}
 </script></body></html>
