@@ -3839,4 +3839,33 @@ for(const id of ids){const el=$(id),box=el.type==='checkbox',type=box?'change':'
  el.addEventListener(type,()=>{for(const i of ids){const o=$(i);saved[i]=o.type==='checkbox'?o.checked:o.value}try{localStorage.bw_settings=JSON.stringify(saved)}catch(e){}})}}
 {const el=$('sRd'),keep=()=>{try{localStorage.bw_rd=el.value}catch(e){}},apply=()=>{try{const v=+localStorage.bw_rd;if(v>=3){el.value=v;R=+el.value}}catch(e){}};
 el.addEventListener('input',keep);el.addEventListener('change',keep);$('sPerf').addEventListener('change',keep);apply();addEventListener('load',apply);addEventListener('pageshow',apply)}
-</script></body></html>
+</script><style>
+html body #start .startScene{background:#152027 url("https://worldtothe.github.io/mainbg.png") center/cover no-repeat!important}
+#start .startScene>*{display:none!important}
+html body #set,html body #inv,html body #map{background:#111 url("https://worldtothe.github.io/Screenshot_2026-12-29_11-14-48.png") center/cover no-repeat!important;box-shadow:none!important;backdrop-filter:none!important}
+#loader{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;justify-content:flex-end;align-items:center;gap:10px;padding:0 20px 12vh;background:#000 url("https://worldtothe.github.io/loading.png") center/cover no-repeat;color:#fff;font:20px sans-serif;text-shadow:2px 2px 0 #000}
+#loadBar{width:min(520px,100%);height:20px;border:3px solid #000;background:#222c;box-shadow:0 0 0 2px #bbb}
+#loadFill{height:100%;width:0;background:#6fae3f}
+</style>
+<div id="loader"><div id="loadText"></div><div id="loadBar"><div id="loadFill"></div></div></div>
+<script>
+{const el=id=>document.getElementById(id),frame=()=>new Promise(r=>{requestAnimationFrame(()=>setTimeout(r,0));setTimeout(r,100)});
+let busy=false;
+const set=(f,t)=>{el('loadFill').style.width=Math.round(f*100)+'%';el('loadText').textContent=t+' '+Math.round(f*100)+'%'};
+const show=t=>{busy=true;el('loader').style.display='flex';set(.05,t)},hide=()=>{busy=false;el('loader').style.display='none'};
+async function terrain(from){const cx=Math.floor(pos.x/CS),cz=Math.floor(pos.z/CS),list=[];for(let a=-4;a<=4;a++)for(let b=-4;b<=4;b++)list.push([cx+a,cz+b]);list.sort((p,q)=>Math.hypot(p[0]-cx,p[1]-cz)-Math.hypot(q[0]-cx,q[1]-cz));
+ for(let i=0;i<list.length;i++){createChunk(...list[i]);if(i%3===2||i===list.length-1){set(from+(1-from)*(i+1)/list.length,'Building terrain');await frame()}}
+ await new Promise(r=>setTimeout(r,600));hide()}
+const click=el('bNew').onclick;
+el('bNew').onclick=async e=>{if(busy)return;if(isMP)return click.call(el('bNew'),e);show('Creating world');renderer.domElement.requestPointerLock();await frame();await frame();
+ const intro=startIntro;let wantIntro=false;startIntro=()=>{wantIntro=true};
+ try{click.call(el('bNew'),e)}catch(err){hide();throw err}finally{startIntro=intro}
+ await terrain(.2);if(wantIntro)intro()};
+const load=loadGame;
+loadGame=t=>{const ok=load(t);if(ok&&!busy){show('Loading world');terrain(.2)}return ok};
+const enter=join;
+join=async a=>{if(busy)return;show('Joining world');await frame();await frame();set(.15,'Contacting server');
+ try{await enter(a)}catch(err){hide();throw err}
+ if(isMP)await terrain(.4);else hide()}}
+</script>
+</body></html>
