@@ -252,7 +252,7 @@ input[type=checkbox]:checked{background:var(--red);box-shadow:inset 0 0 0 3px va
 <div id="map" class="ov hidden"><div class="box"><h2>The known world</h2><canvas id="mc" width="640" height="640"></canvas><p id="mi"></p></div></div>
 <div id="set" class="ov hidden"><div class="box"><h2>Settings</h2>
 <div class="row">Volume <input id="sLoud" type="range" min="0" max="100" value="50"></div>
-<div class="row">UI theme <select id="sTheme" class="inp"><option value="">Default</option><option value="rustic">Rustic</option><option value="dark">Dark</option></select></div>
+<div class="row">UI theme <select id="sTheme" class="inp"><option value="classic">Classic</option><option value="rustic">Rustic</option><option value="dark">Dark</option></select></div>
 <div class="row">Use music 2 <input id="sMus2" type="checkbox"></div>
 <div class="row">Low-end PC mode <input id="sPerf" type="checkbox"></div>
 <div class="row">Render distance <input id="sRd" type="range" min="3" max="50" value="8"></div>
@@ -4154,8 +4154,9 @@ const enter=join;
 join=async a=>{if(busy)return;show('Joining world');await frame();await frame();set(.15,'Contacting server');
  try{await enter(a)}catch(err){hide();throw err}
  if(isMP)await terrain(.4);else hide()}}
-document.body.dataset.th=localStorage.bw_theme||'';if(!document.body.dataset.th)delete document.body.dataset.th;
-$('sTheme').value=localStorage.bw_theme||'';
-$('sTheme').onchange=e=>{const v=e.target.value;localStorage.bw_theme=v;if(v)document.body.dataset.th=v;else delete document.body.dataset.th};
+const setTheme=v=>{if(v==='classic')delete document.body.dataset.th;else document.body.dataset.th=v};
+$('sTheme').value=localStorage.bw_theme===''?'classic':localStorage.bw_theme||'dark';
+setTheme($('sTheme').value);
+$('sTheme').onchange=e=>{localStorage.bw_theme=e.target.value;setTheme(e.target.value)};
 </script>
 </body></html>
