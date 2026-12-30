@@ -366,7 +366,7 @@ Object.assign(COL,{150:[.62,.62,.65],151:[.5,.5,.5],152:[.93,.88,.76],153:[.27,.
 const BED_F=[13,136,137,138],BED_H=[139,140,141,142],BEDB=id=>id===13||(id>=136&&id<=142),BDX=[1,0,-1,0],BDZ=[0,1,0,-1];
 for(const i of[136,137,138,139,140,141,142])COL[i]=COL[13];
 Object.assign(NAMES,{150:'Stone bricks',151:'Cobblestone',152:'Plaster',153:'Dark timber',154:'Thatch',155:'Slate tiles',156:'Red cloth',157:'Blue cloth',158:'White cloth',159:'Hay bale',160:'Gold block',161:'Stained glass',162:'Dark bricks',163:'Marble',164:'Red bricks',170:'Royal crown',103:'Temple brick',104:'Sea lantern',105:'Carved temple stone',110:'Old book',135:'Syruser trident'});
-COL[135]=[.55,.38,.1];NAMES[135]='The Center of the World';
+COL[135]=[.55,.38,.1];COL[197]=[.4,.85,1];NAMES[197]='Tall One protector torch';NAMES[135]='The Center of the World';
 for(let i=0;i<LORE_N;i++){COL[LORE_BASE+i]=[.2+(i*.13%.5),.3,.55];NAMES[LORE_BASE+i]=LORE_BOOKS[i].title||('Lore book '+(i+1))}
 const PINE_N=[.24,.42,.1],PINE_L=[.55,.38,.24];
 const MAPLE=[[.98,.78,.14],[.96,.55,.08],[.92,.34,.06],[.8,.16,.07],[.6,.1,.1]];
@@ -1151,7 +1151,7 @@ function mkPeglet(ci){const g=new THREE.Group(),m=cmat(COL[90+ci%6]),wm2=cmat([1
 function clearPeglets(){for(const q of peglets)scene.remove(q.m);peglets.length=0}
 function pegTick(dt){pegT-=dt;
  if(pegT<=0){pegT=20;if(peglets.length<1){const a=Math.random()*6.283,d=10+Math.random()*24,x=pos.x+Math.cos(a)*d,z=pos.z+Math.sin(a)*d;
-  if(chunks.has(CK(Math.floor(x/CS),Math.floor(z/CS)))){const gy=groundY(x,pos.y,z);if(gy!==null&&gy<FY+16&&gy>FY){const m=mkPeglet(Math.random()*6|0);m.position.set(x,gy,z);scene.add(m);peglets.push({m,x,y:gy,z,tx:x,tz:z,wait:Math.random()*2,ph:Math.random()*6,hp:6,cd:.5,hit:0})}}}}
+  if(chunks.has(CK(Math.floor(x/CS),Math.floor(z/CS)))){const gy=groundY(x,pos.y,z);if(gy!==null&&gy<FY+16&&gy>FY&&!noSpawn(x,z)){const m=mkPeglet(Math.random()*6|0);m.position.set(x,gy,z);scene.add(m);peglets.push({m,x,y:gy,z,tx:x,tz:z,wait:Math.random()*2,ph:Math.random()*6,hp:6,cd:.5,hit:0})}}}}
  for(let i=peglets.length-1;i>=0;i--){if(dim!==2||!peglets[i])return;const q=peglets[i],dpx=pos.x-q.x,dpz=pos.z-q.z,dp=Math.hypot(dpx,dpz);
   if(dp>80){scene.remove(q.m);peglets.splice(i,1);continue}
   let vx=0,vz=0,sp=0;const mad=dp<20&&!cine;
@@ -1263,7 +1263,7 @@ function buildMesh(ch){
  const mapleNear=!dim&&[[0,0],[15,0],[0,15],[15,15],[8,8]].some(q=>biomeAt(ox+q[0],oz+q[1])===6),mcache=new Map(),isMaple=(x,z)=>{if(!mapleNear)return false;const k=x*32+z;let v=mcache.get(k);if(v===undefined){v=biomeAt(ox+x,oz+z)===6;mcache.set(k,v)}return v};
  const TL=torchNear(ch.cx,ch.cz,1),tl=(px,py,pz)=>{let s=0;for(const t of TL){const d=Math.hypot(px-t[0],py-t[1],pz-t[2]);if(d<9)s+=(1-d/9)*(1-d/9)}return Math.min(1,s)};
  const op=(lx,ly,lz)=>{if(ly<0)return false;let b;if(lx>=-1&&lx<=CS&&lz>=-1&&lz<=CS)b=d[I(lx,ly,lz)];else{const cx=ch.cx+Math.floor(lx/CS),cz=ch.cz+Math.floor(lz/CS),c=chunks.get(CK(cx,cz));if(!c)return false;b=c.data[I(lx-(cx-ch.cx)*CS,ly,lz-(cz-ch.cz)*CS)]}b=b||0;
-  return b!==0&&b!==5&&b!==19&&b!==36&&b!==96&&b!==98&&(b<60||b>64)&&(b<71||b>74)&&!BEDB(b)};
+  return b!==0&&b!==5&&b!==19&&b!==36&&b!==197&&b!==96&&b!==98&&(b<60||b>64)&&(b<71||b>74)&&!BEDB(b)};
  const tuft=(x,y,z,r,g,b)=>{for(let k=0;k<3;k++){const a=k*2.09+hs(x,y,z+k)*2,ca=Math.cos(a),sa=Math.sin(a),px=x+.15+hs(x+k,y,z)*.7,pz=z+.15+hs(x,y+k,z)*.7,hh=(.5+hs(x,k,z)*.5)*(ch.bi===5?1.7:1),n=A3.length/3;
   A3.push(px-ca*.1,y,pz-sa*.1,px+ca*.1,y,pz+sa*.1,px+(hs(x,y,z)-.5)*.3,y+hh,pz+(hs(z,y,x)-.5)*.3);
   C3.push(r*.55,g*.55,b*.55,r*.55,g*.55,b*.55,r*1.15,g*1.15,b*1.15);S3.push(0,0,1);X3.push(n,n+1,n+2)}};
@@ -1296,12 +1296,12 @@ function buildMesh(ch){
    vertex(p[0],p[1],p[2],sw*.6,t);vertex(p[0]+dx*len*.5+pp,p[1]+.12,p[2]+dz*len*.5+qq,sw*1.1,t);vertex(p[0]+dx*len,p[1]+.38,p[2]+dz*len,sw*1.5,Math.min(1,t+.1));vertex(p[0]+dx*len*.5-pp,p[1]+.12,p[2]+dz*len*.5-qq,sw*1.1,t);X3.push(n,n+1,n+2,n,n+2,n+3)}};
  for(let y=0;y<=ch.maxY;y++)for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){
   const b=d[I(x,y,z)];if(!b)continue;if(b>=71&&b<=74){BU.push([x,y,z,b]);regSap(ox+x,y,oz+z);continue}
-  if(b>=60&&b<=64){BU.push([x,y,z,b]);if(b===64)regEmpty(ox+x,y,oz+z);continue}if(b===36){detailBox(x+.44,y,z+.44,.12,.62,.12,[.45,.3,.14]);detailBox(x+.4,y+.62,z+.4,.2,.2,.2,[4,2.6,.5]);continue}if(b===19){if(y===0||d[I(x,y-1,z)]!==19){let height=1;while(y+height<=ch.maxY&&d[I(x,y+height,z)]===19)height++;kelp(x,y,z,height)}}if(BEDB(b)){bedModel(x,y,z,b);continue}if(b===96||b===98){portalQuad(x,y,z,b);continue}if(b===18){BU.push([x,y,z,y>0&&d[I(x,y-1,z)]===18?18:17]);continue}const w=b===5||b===19,lf=b===7||b===10||b===18,wl=1;
+  if(b>=60&&b<=64){BU.push([x,y,z,b]);if(b===64)regEmpty(ox+x,y,oz+z);continue}if(b===36||b===197)addLight(ox+x,y,oz+z);if(b===197){if(!dim)wards.add((ox+x)+','+y+','+(oz+z));detailBox(x+.42,y,z+.42,.16,.7,.16,[.16,.12,.2]);detailBox(x+.33,y+.5,z+.33,.34,.1,.34,[.9,.7,.2]);detailBox(x+.38,y+.72,z+.38,.24,.26,.24,[1,3.2,4.2]);continue}if(b===36){detailBox(x+.44,y,z+.44,.12,.62,.12,[.45,.3,.14]);detailBox(x+.4,y+.62,z+.4,.2,.2,.2,[4,2.6,.5]);continue}if(b===19){if(y===0||d[I(x,y-1,z)]!==19){let height=1;while(y+height<=ch.maxY&&d[I(x,y+height,z)]===19)height++;kelp(x,y,z,height)}}if(BEDB(b)){bedModel(x,y,z,b);continue}if(b===96||b===98){portalQuad(x,y,z,b);continue}if(b===18){BU.push([x,y,z,y>0&&d[I(x,y-1,z)]===18?18:17]);continue}const w=b===5||b===19,lf=b===7||b===10||b===18,wl=1;
   for(const f of FACES){
    const ny=y+f[1];if(ny<0)continue;const nb=d[I(x+f[0],ny,z+f[2])]||0;
    // Wate
    // Omi
-   if(w){if(f[1]<0||nb!==0)continue;}else if(nb!==0&&nb!==5&&nb!==19&&nb!==36&&nb!==96&&nb!==98&&(nb<60||nb>64)&&(nb<71||nb>74)&&nb!==18&&!BEDB(nb)&&(!lf||f[1]<0||(nb!==7&&nb!==10&&nb!==18)))continue;
+   if(w){if(f[1]<0||nb!==0)continue;}else if(nb!==0&&nb!==5&&nb!==19&&nb!==36&&nb!==197&&nb!==96&&nb!==98&&(nb<60||nb>64)&&(nb<71||nb>74)&&nb!==18&&!BEDB(nb)&&(!lf||f[1]<0||(nb!==7&&nb!==10&&nb!==18)))continue;
    const tt=(b>=88&&b<=95)||b===97,A=w?A2:tt?A4:lf?A5:A1,Cc=w?C2:tt?C4:lf?C5:C1,Xx=w?X2:tt?X4:lf?X5:X1,n=A.length/3;
    let c=w?[.12,.48,.62]:COL[b];if(b===7&&isMaple(x,z))c=mapleLeaf(ox+x,y,oz+z);if(pineNear&&(b===10||b===6)&&pineAt(ox+x,oz+z))c=b===10?PINE_N:PINE_L;if(b===1&&f[1]!==1)c=f[1]<0?COL[2]:GS;if(b===97)c=COL[90+(hs(ox+x,y,oz+z)*6|0)];
    const tinted=c!==COL[b]&&b!==1&&b!==97&&!tt,mpv=b===1&&isMaple(x,z),gi=mpv?6:(ch.bi===6?0:ch.bi),AT=tt||w?null:(b===1&&ATLAS.map['g'+gi])||ATLAS.map[b],cell=AT?AT[f[1]>0?0:f[1]<0?2:1]:null;
@@ -1325,12 +1325,16 @@ function buildMesh(ch){
   const m=new THREE.Mesh(g,mat);m.position.set(ox,0,oz);m.matrixAutoUpdate=false;m.updateMatrix();if(mat===matS||mat===matL)m.layers.enable(1);if(ULT)ULT.dirty=true;scene.add(m);return m};
  ch.mesh=mk(A1,C1,X1,matS,null,T1);ch.wmesh=mk(A2,C2,X2,matW,null,T2);ch.gmesh=mk(A3,C3,X3,matG,S3);ch.tmesh=mk(A4,C4,X4,matT,null,T4);ch.lmesh=mk(A5,C5,X5,matL,S5,T5);ch.bmesh=bushMesh(BU,ox,oz);if(ch.wmesh)ch.wmesh.renderOrder=1}
 let torchS=1;
+const wards=new Set();
+const lights=new Map(),addLight=(x,y,z)=>lights.set(dim+','+x+','+y+','+z,[dim,x,y,z]);
+function noSpawn(x,z){for(const[k,[d,a,y,b]]of lights){if(d!==dim||Math.hypot(x-a-.5,z-b-.5)>=20)continue;const id=getBlock(a,y,b);if(id===36||id===197||id===9)return true;lights.delete(k)}return false}
+function wardNear(x,z){for(const k of wards){const[a,y,b]=k.split(',').map(Number);if(Math.hypot(x-a-.5,z-b-.5)>=20)continue;const id=getBlock(a,y,b);if(id===197||id===9)return[a+.5,b+.5];wards.delete(k)}return null}
 const chunks=new Map();let queue=[],lastC='',tCache=[],torchT=0;
 function torchNear(cx,cz,r){const out=[];for(let a=cx-r;a<=cx+r;a++)for(let b=cz-r;b<=cz+r;b++){const m=edits[dim].get(CK(a,b));if(!m)continue;
- for(const[i,id]of m){if(id!==36)continue;const u=i%P-1,v=Math.floor(i/P)%P-1,y=Math.floor(i/(P*P));if(u<0||u>=CS||v<0||v>=CS)continue;out.push([a*CS+u+.5,y+.5,b*CS+v+.5])}}return out}
+ for(const[i,id]of m){if(id!==36&&id!==197)continue;const u=i%P-1,v=Math.floor(i/P)%P-1,y=Math.floor(i/(P*P));if(u<0||u>=CS||v<0||v>=CS)continue;out.push([a*CS+u+.5,y+.5,b*CS+v+.5])}}return out}
 function relight(x,z){const cx=Math.floor(x/CS),cz=Math.floor(z/CS),lx=x-cx*CS,lz=z-cz*CS;
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const nx=a<0?lx<9:a>0?lx>=CS-9:true,nz=b<0?lz<9:b>0?lz>=CS-9:true;if(nx&&nz){const c=chunks.get(CK(cx+a,cz+b));if(c)buildMesh(c)}}}
-const held=()=>hotbar[sel]===36&&(creative||inv[36]>0);
+const held=()=>(hotbar[sel]===36||hotbar[sel]===197)&&(creative||inv[hotbar[sel]]>0);
 function scare(p){let best=null,bd=1e9;for(const t of tCache){const dx=p.x-t[0],dz=p.z-t[2],d=Math.hypot(dx,dz);if(d<10&&Math.abs(p.y-t[1])<12&&d<bd){bd=d;best=[dx/(d||1),dz/(d||1)]}}
  if(held()){const dx=p.x-pos.x,dz=p.z-pos.z,d=Math.hypot(dx,dz);if(d<7&&d<bd)best=[dx/(d||1),dz/(d||1)]}return best}
 function createChunk(cx,cz){const k=CK(cx,cz);if(chunks.has(k)||(dim&&!inCN(cx,cz)))return;const ch=genChunk(cx,cz);chunks.set(k,ch);buildMesh(ch)}
@@ -1406,7 +1410,7 @@ function ray(o,d,max,wt){
  return null}
 //player
 const pos=new THREE.Vector3(),vel=new THREE.Vector3(),keys={},boats=[];let yaw=0,pitch=0,onGround=false,fly=false,locked=false,screenshotMode=false,screenshotRelock=false,panel=null,prevLocked=false,spawn=[5000,60,5000],hp=10,healT=0,stamina=100,ridingBoat=null,selMode=false,sens=1;
-const PW=.3,PH=1.8,solidAt=(x,y,z)=>{const b=getBlock(Math.floor(x),Math.floor(y),Math.floor(z));return b!==0&&b!==5&&b!==19&&b!==36&&b!==96&&b!==98&&(b<60||b>64)&&(b<71||b>74)};
+const PW=.3,PH=1.8,solidAt=(x,y,z)=>{const b=getBlock(Math.floor(x),Math.floor(y),Math.floor(z));return b!==0&&b!==5&&b!==19&&b!==36&&b!==197&&b!==96&&b!==98&&(b<60||b>64)&&(b<71||b>74)};
 const hit=(px,py,pz)=>{for(const x of[px-PW,px+PW])for(const z of[pz-PW,pz+PW])for(const y of[py+.01,py+.9,py+PH-.01])if(solidAt(x,y,z))return true;return false};
 function physics(dt){
  const f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0),sh=keys.ShiftLeft||keys.ShiftRight;
@@ -1511,7 +1515,8 @@ function makeIcon(id,face){
  [33,57,58,59].forEach(i=>S[i]=coral);
  S[34]=()=>{for(let y=7;y<=11;y++){const i=y-7;R(1+i,y,14-2*i,1,y===7?WDL:i>3?WDD:WD)}R(2,6,12,1,WDD);Ln(5,1,9,6,WDD);R(3,0,3,2,WD)};
  S[35]=()=>{R(1,3,14,12,WD);R(1,3,14,4,WDL);R(1,7,14,1,WDD);R(1,14,14,1,WDD);R(1,3,1,12,WDD);R(14,3,1,12,WDD);R(4,3,1,12,[120,84,40]);R(11,3,1,12,[120,84,40]);R(7,6,2,3,YL);R(7,8,2,1,[180,140,40])};
- S[36]=()=>{R(7,7,2,8,WD);R(7,7,1,8,WDL);R(6,2,4,5,YL);R(7,1,2,1,[250,160,40]);R(6,4,4,3,[245,150,40]);R(7,3,2,3,[255,250,200])};
+ S[197]=()=>{R(7,7,2,8,[60,45,80]);R(5,6,6,2,[240,200,60]);R(5,1,6,5,[60,150,255]);R(6,2,4,3,[130,230,255]);R(7,3,2,2,[255,255,255])};
+S[36]=()=>{R(7,7,2,8,WD);R(7,7,1,8,WDL);R(6,2,4,5,YL);R(7,1,2,1,[250,160,40]);R(6,4,4,3,[245,150,40]);R(7,3,2,3,[255,250,200])};
  const berries=()=>{Dc(5,10,2.6,b);Dc(10.5,10,2.6,b);Dc(8,5.5,2.6,b);R(7,1,1,2,GND);R(8,1,3,1,GN)};
  [40,41,42,43].forEach(i=>S[i]=berries);
  S[44]=()=>{Dc(8,9.5,5,b);R(8,2,1,3,WDD);R(9,3,3,2,GN)};
@@ -1600,7 +1605,7 @@ addEventListener('mousemove',e=>{const t=e.target&&e.target.closest?e.target.clo
 const inv={},chestData=new Map(),hotbar=[0,0,0,0,0,0,0,0,0],hb=$('hotbar'),grid=$('grid');let sel=0,mt,activeChestKey='';
 const RECIPES=[['Basics',11,4,{6:1},'Planks'],['Basics',20,4,{11:2},'Sticks'],['Basics',130,1,{20:6},'Stick lasso'],['Basics',13,1,{11:3,7:3},'Bed'],['Basics',35,1,{11:8},'Chest'],['Basics',65,4,{11:2,3:1},'Roof tiles'],
 ['Tools',21,1,{11:3,20:2},'Wood pickaxe'],['Tools',22,1,{3:3,20:2},'Stone pickaxe'],['Tools',23,1,{24:3,20:2},'Iron pickaxe'],['Tools',27,1,{26:3,20:2},'Starium pickaxe (mines 3x3)'],
-['Weapons',47,1,{11:2,20:1},'Wood sword'],['Weapons',48,1,{3:2,20:1},'Stone sword'],['Weapons',29,1,{24:2,20:1},'Iron sword'],['Weapons',28,1,{26:2,20:1},'Starium sword'],['Utility',36,4,{32:1,20:1},'Torch'],
+['Weapons',47,1,{11:2,20:1},'Wood sword'],['Weapons',48,1,{3:2,20:1},'Stone sword'],['Weapons',29,1,{24:2,20:1},'Iron sword'],['Weapons',28,1,{26:2,20:1},'Starium sword'],['Utility',36,4,{32:1,20:1},'Torch'],['Utility',197,1,{36:2,T:2},'Tall One protector torch'],
 ['Utility',31,1,{24:3},'Bucket'],['Utility',34,1,{6:5,20:2},'Boat'],['Utility',25,1,{24:20,11:10,15:3},'Rocket'],
 ['Building',150,4,{3:4},'Stone bricks'],['Building',151,4,{3:2},'Cobblestone'],['Building',162,4,{150:2,32:1},'Dark bricks'],['Building',152,4,{4:2,2:1},'Plaster'],
 ['Building',153,4,{6:1,32:1},'Dark timber'],['Building',154,4,{19:3,20:1},'Thatch'],['Building',155,4,{3:3,32:1},'Slate tiles'],['Building',164,4,{2:3,33:1},'Red bricks'],
@@ -1614,13 +1619,15 @@ function selName(){const id=hotbar[sel];if(id)say(NAMES[id])}
 function give(id,n){inv[id]=(inv[id]||0)+n;if(!hotbar.includes(id)){const i=hotbar.indexOf(0);if(i>=0)hotbar[i]=id}renderHB()}
 function renderHB(){hb.innerHTML=hotbar.map((id,i)=>{const n=creative?'∞':inv[id]|0;return`<div class="slot${i===sel?' sel':''}" ${id?`data-tip="${NAMES[id]}"`:''}>${id&&(creative||n)?`<img class="ico" src="${icon(id)}" alt="">${creative||n>1?`<b>${n}</b>`:''}`:''}</div>`}).join('');
  $('hp').innerHTML=creative?'':Array.from({length:10},(_,i)=>`<s class="${i<hp?'':'e'}"></s>`).join('');hotMirror()}
-const canCraft=r=>Object.keys(r[3]).every(k=>(inv[k]|0)>=r[3][k]);
+const TILES=[88,89,90,91,92,93,94,95],have=k=>k==='T'?TILES.reduce((n,i)=>n+(inv[i]|0),0):inv[k]|0,ingName=k=>k==='T'?'Any Peglet tile':NAMES[k],ingIcon=k=>icon(k==='T'?95:k);
+const canCraft=r=>Object.keys(r[3]).every(k=>have(k)>=r[3][k]);
+const useIng=(k,n)=>{if(k!=='T'){inv[k]-=n;return}for(const i of TILES){const u=Math.min(n,inv[i]|0);if(u){inv[i]-=u;n-=u}}};
 //inventory chest
 const slotDiv=(id,n,extra,tt,cls)=>`<div class="slot ${cls||''}" ${extra||''}${tt?` data-tt="${esc(tt)}"`:''}>${id?`<img class="ico" src="${icon(id)}" alt="" draggable="false">${(n>1||n==='∞')?`<b>${n}</b>`:''}`:''}</div>`;
 let craftCat='All';const CRAFT_CATS=['All','Basics','Building','Tools','Weapons','Utility'],WSL=[['head','Head',50],['body','Body',51],['feet','Feet',52],['neck','Neck',53]];
 function hotMirror(){const h=hotbar.map((id,i)=>{const n=creative?'∞':inv[id]|0,has=id&&(creative||n);return slotDiv(has?id:0,n,`data-hs="${i}"`,has?NAMES[id]+'\nRight-click: clear slot':'',i===sel?'sel':'')}).join('');for(const k of['invHot','chestHot']){const e=$(k);if(e)e.innerHTML=h}}
 function renderWorn(){$('wcol').innerHTML=WSL.map(([sl,lb,ph])=>{const id=worn[sl];return id?`<div class="slot" data-off="${sl}" data-ws="${sl}" data-tt="${esc(NAMES[id])}\nClick to take off"><img class="ico" src="${icon(id)}" alt="" draggable="false"></div>`:`<div class="slot ph" data-ws="${sl}" data-tt="${lb}"><img class="ico" src="${icon(ph)}" alt=""></div>`}).join('');drawAvatar()}
-const recInfoHTML=r=>`<div class="ri"><img src="${icon(r[1])}" alt=""><div><div>${esc(r[4])}${r[2]>1?' ×'+r[2]:''}</div><div class="ing">${Object.keys(r[3]).map(k=>`<span class="${(inv[k]|0)>=r[3][k]?'ok':'bad'}"><img src="${icon(k)}" alt="">${inv[k]|0}/${r[3][k]}</span>`).join('')}</div></div></div>`;
+const recInfoHTML=r=>`<div class="ri"><img src="${icon(r[1])}" alt=""><div><div>${esc(r[4])}${r[2]>1?' ×'+r[2]:''}</div><div class="ing">${Object.keys(r[3]).map(k=>`<span class="${have(k)>=r[3][k]?'ok':'bad'}"><img src="${ingIcon(k)}" alt="">${have(k)}/${r[3][k]}</span>`).join('')}</div></div></div>`;
 let invSlots=[];
 function syncSlots(){
  for(let i=0;i<invSlots.length;i++)if(invSlots[i]&&!((inv[invSlots[i]]|0)>0))invSlots[i]=0;
@@ -1637,7 +1644,7 @@ function renderInv(){const q=($('invSearch').value||'').trim().toLowerCase(),ks=
  $('craftWrap').style.display=creative?'none':'';$('creaNote').style.display=creative?'':'none';
  $('craftTabs').innerHTML=CRAFT_CATS.map(c=>`<button class="btn${c===craftCat?' on':''}" data-cat="${c}">${c}</button>`).join('');
  $('recInfo').innerHTML='<small>Hover a recipe to see what it needs. Click to craft (Shift: ×64).</small>';
- $('craft').innerHTML=creative?'':(RECIPES.map((r,i)=>{if(craftCat!=='All'&&r[0]!==craftCat)return'';if(q&&!(r[4].toLowerCase().includes(q)||Object.keys(r[3]).some(k=>NAMES[k].toLowerCase().includes(q))))return'';return slotDiv(r[1],r[2],`data-r="${i}"`,r[4]+(r[2]>1?' ×'+r[2]:'')+'\n'+Object.keys(r[3]).map(k=>NAMES[k]+' '+(inv[k]|0)+'/'+r[3][k]).join('\n'),'rec'+(canCraft(r)?'':' no'))}).join('')||'<small class="gridMsg">No recipes match.</small>')}
+ $('craft').innerHTML=creative?'':(RECIPES.map((r,i)=>{if(craftCat!=='All'&&r[0]!==craftCat)return'';if(q&&!(r[4].toLowerCase().includes(q)||Object.keys(r[3]).some(k=>ingName(k).toLowerCase().includes(q))))return'';return slotDiv(r[1],r[2],`data-r="${i}"`,r[4]+(r[2]>1?' ×'+r[2]:'')+'\n'+Object.keys(r[3]).map(k=>ingName(k)+' '+have(k)+'/'+r[3][k]).join('\n'),'rec'+(canCraft(r)?'':' no'))}).join('')||'<small class="gridMsg">No recipes match.</small>')}
 function renderChest(){const slots=chestData.get(activeChestKey)||Array(12).fill(null);
  $('chestSlots').innerHTML=slots.map((s,i)=>slotDiv(s?s.id:0,s?s.qty:0,`data-chest-slot="${i}"`,s?(NAMES[s.id]||'Item')+' ×'+s.qty+'\nClick to take':'','cs')).join('');
  if(!creative){syncSlots();$('chestItems').innerHTML=invSlots.map((id,i)=>id?slotDiv(id,inv[id],'data-chest-item="'+id+'" data-slot="'+i+'" ','Store '+NAMES[id],'itm'):slotDiv(0,0,'data-slot="'+i+'" ','','empty')).join('');hotMirror();return}
@@ -1657,7 +1664,7 @@ grid.onclick=e=>{const t=e.target.closest('.itm');if(!t)return;const id=+t.datas
 $('craftTabs').onclick=e=>{const t=e.target.closest('[data-cat]');if(t){craftCat=t.dataset.cat;renderInv()}};
 $('craft').onmouseover=e=>{const t=e.target.closest('[data-r]');if(t)$('recInfo').innerHTML=recInfoHTML(RECIPES[t.dataset.r])};
 $('craft').onclick=e=>{const t=e.target.closest('[data-r]');if(!t)return;const r=RECIPES[t.dataset.r];let n=e.shiftKey?64:1;
- while(n-->0&&canCraft(r)){for(const k in r[3])inv[k]-=r[3][k];give(r[1],r[2])}renderInv();$('recInfo').innerHTML=recInfoHTML(r)};
+ while(n-->0&&canCraft(r)){for(const k in r[3])useIng(k,r[3][k]);give(r[1],r[2])}renderInv();$('recInfo').innerHTML=recInfoHTML(r)};
 $('invHot').onclick=$('chestHot').onclick=e=>{const t=e.target.closest('[data-hs]');if(t){sel=+t.dataset.hs;renderHB()}};
 $('invHot').oncontextmenu=$('chestHot').oncontextmenu=e=>{const t=e.target.closest('[data-hs]');if(t){e.preventDefault();hotbar[+t.dataset.hs]=0;renderHB();if(panel==='chest')renderChest();else renderInv()}};
 $('chestItems').onclick=e=>{const t=e.target.closest('[data-chest-item]');if(!t)return;const id=+t.dataset.chestItem,contents=chestData.get(activeChestKey);let slot=contents.findIndex(s=>s&&s.id===id&&s.qty<64);if(slot<0)slot=contents.findIndex(s=>!s);
@@ -1877,14 +1884,14 @@ function useDown(e){if(!locked||!world||cine)return;fpvClick(e);if(clickRocket()
  if(e.button===0){const b=getBlock(t.x,t.y,t.z);if(UNB(b))return;if(!creative&&(REQ[b]||0)>tier()){say('You need a better pickaxe');return}if(creative)doBreak(t);mouseL=true;mining=null}
  else if(e.button===2){
   if(BEDB(getBlock(t.x,t.y,t.z))){if(!dim)bedSpawn=[t.x,t.y,t.z];const tt=clock%1440;if(dim)say(dim===2?'Beds do not work in the PEGLET':'Beds do not work in space');else if(isMP)say('Respawn point set (you cannot sleep in multiplayer)');else if(tt<960)say('Respawn point set. You can only sleep at night');else{clock=(Math.floor(clock/1440)+1)*1440+20;say('Good morning! Respawn point set')}return}
-  if(!id||(id>=20&&id!==33&&id!==35&&id!==36&&id!==32&&!(id>=60&&id<=65)&&!(id>=71&&id<=74)&&!(id>=57&&id<=59)&&!(id>=88&&id<=95)&&!(id>=103&&id<=105)&&!(id>=150&&id<=164)&&id!==66&&id!==67&&id!==100&&id!==101&&!(id>=120&&id<=122)&&!(id>=180&&id<=183))||(!creative&&!inv[id]))return;const x=t.x+t.nx,y=t.y+t.ny,z=t.z+t.nz;
+  if(!id||(id>=20&&id!==33&&id!==35&&id!==36&&id!==197&&id!==32&&!(id>=60&&id<=65)&&!(id>=71&&id<=74)&&!(id>=57&&id<=59)&&!(id>=88&&id<=95)&&!(id>=103&&id<=105)&&!(id>=150&&id<=164)&&id!==66&&id!==67&&id!==100&&id!==101&&!(id>=120&&id<=122)&&!(id>=180&&id<=183))||(!creative&&!inv[id]))return;const x=t.x+t.nx,y=t.y+t.ny,z=t.z+t.nz;
   if(x+1>pos.x-PW&&x<pos.x+PW&&z+1>pos.z-PW&&z<pos.z+PW&&y+1>pos.y&&y<pos.y+PH)return;
   if(id===13){const d=Math.abs(dir.x)>Math.abs(dir.z)?(dir.x>0?0:2):(dir.z>0?1:3),hx=x+BDX[d],hz=z+BDZ[d];
    if(getBlock(x,y,z)!==0||getBlock(hx,y,hz)!==0){say('Not enough room for a bed');return}
    if(!solidAt(x+.5,y-.5,z+.5)||!solidAt(hx+.5,y-.5,hz+.5)){say('A bed needs solid ground');return}
    if(hx+1>pos.x-PW&&hx<pos.x+PW&&hz+1>pos.z-PW&&hz<pos.z+PW&&y+1>pos.y&&y<pos.y+PH)return;
    setBlock(x,y,z,BED_F[d]);setBlock(hx,y,hz,BED_H[d]);if(!creative){inv[13]--;renderHB()}return}
-  const o=getBlock(x,y,z);if(o!==0&&o!==5)return;  if(id===19&&o!==5)return;if(id===36&&(o!==0||!solidAt(x+.5,y-.5,z+.5))){say('Torches need a block underneath');return}if(id>=71&&id<=74&&(o!==0||![1,2,8].includes(getBlock(x,y-1,z)))){say('Saplings need grass, dirt or snow');return}setBlock(x,y,z,id);if(id===36)relight(x,z);if(id>=71&&id<=74)watchAdd('s',x,y,z,50+Math.random()*70);if(id===35)chestData.set(chestKey(x,y,z),Array(12).fill(null));if(!creative){inv[id]--;renderHB()}}}
+  const o=getBlock(x,y,z);if(o!==0&&o!==5)return;  if(id===19&&o!==5)return;if((id===36||id===197)&&(o!==0||!solidAt(x+.5,y-.5,z+.5))){say('Torches need a block underneath');return}if(id>=71&&id<=74&&(o!==0||![1,2,8].includes(getBlock(x,y-1,z)))){say('Saplings need grass, dirt or snow');return}setBlock(x,y,z,id);if(id===36||id===197)relight(x,z);if(id===197&&!dim)wards.add(x+','+y+','+z);if(id===36||id===197)addLight(x,y,z);if(id>=71&&id<=74)watchAdd('s',x,y,z,50+Math.random()*70);if(id===35)chestData.set(chestKey(x,y,z),Array(12).fill(null));if(!creative){inv[id]--;renderHB()}}}
 addEventListener('mousedown',useDown);
 var ultraVis=false,ULT=null;
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(localStorage.bw_perf==='1'?.7:Math.min(devicePixelRatio,ultraVis?2:1.5))}
@@ -1905,7 +1912,7 @@ function crackTexture(n){const c=document.createElement('canvas');c.width=c.heig
  const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.NearestFilter;return t}
 const crackTex=[];for(let n=0;n<10;n++)crackTex.push(crackTexture(n));
 const crackM=new THREE.Mesh(new THREE.BoxGeometry(1.012,1.012,1.012),new THREE.MeshBasicMaterial({map:crackTex[0],transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));crackM.visible=false;crackM.renderOrder=2;scene.add(crackM);
-function breakTime(b){if(creative)return .25;const hard={1:.6,2:.5,4:.5,7:.3,8:.4,10:.3,18:.3,19:.1,33:.2,36:.1,6:1.1,11:1,13:.8,35:1,3:1.6,12:2.2,14:1.8,15:2.4,16:3.2,17:1.8,60:.15,61:.15,62:.15,63:.15,64:.15,66:.5,67:2,71:.12,72:.12,73:.12,74:.12,32:1.2,88:.6,89:.6,90:.6,91:.6,92:.6,93:.6,94:.6,95:.6,57:.25,58:.25,59:.25,103:2.6,104:.8,105:3,150:2.2,151:1.8,152:.8,153:1.1,154:.4,155:1.6,156:.5,157:.5,158:.5,159:.4,160:2.4,161:.5,162:2.4,163:2,164:1.8};
+function breakTime(b){if(creative)return .25;const hard={1:.6,2:.5,4:.5,7:.3,8:.4,10:.3,18:.3,19:.1,33:.2,36:.1,197:.1,6:1.1,11:1,13:.8,35:1,3:1.6,12:2.2,14:1.8,15:2.4,16:3.2,17:1.8,60:.15,61:.15,62:.15,63:.15,64:.15,66:.5,67:2,71:.12,72:.12,73:.12,74:.12,32:1.2,88:.6,89:.6,90:.6,91:.6,92:.6,93:.6,94:.6,95:.6,57:.25,58:.25,59:.25,103:2.6,104:.8,105:3,150:2.2,151:1.8,152:.8,153:1.1,154:.4,155:1.6,156:.5,157:.5,158:.5,159:.4,160:2.4,161:.5,162:2.4,163:2,164:1.8};
  return Math.max(.12,(hard[b]??.8)/[1,1.6,2.2,3,6][tier()])}
 function burst(x,y,z,id){for(let i=0;i<7;i++){const m=new THREE.Mesh(pGeo,dropMat(id));m.position.set(x+.2+Math.random()*.6,y+.2+Math.random()*.6,z+.2+Math.random()*.6);scene.add(m);
  parts.push({m,vx:(Math.random()-.5)*3,vy:1+Math.random()*3,vz:(Math.random()-.5)*3,life:.7})}}
@@ -1915,7 +1922,7 @@ function doBreak(t){const b0=getBlock(t.x,t.y,t.z);if(!b0||UNB(b0)||b0===5)retur
  for(const[a,b2,c]of cells){const x=t.x+a,y=t.y+b2,z=t.z+c,bb=getBlock(x,y,z);if(!bb||bb===5||UNB(bb))continue;
   if(bb===35){const contents=chestData.get(chestKey(x,y,z));if(contents&&!creative)for(const sl of contents)if(sl)spawnDrop(sl.id,sl.qty,x+.5,y+.5,z+.5);chestData.delete(chestKey(x,y,z))}
   if(BEDB(bb)){const hd=bb>=139,dd=hd?bb-139:(bb===13?0:bb-135),px=hd?x-BDX[dd]:x+BDX[dd],pz=hd?z-BDZ[dd]:z+BDZ[dd],pb=getBlock(px,y,pz);if(hd?BED_F.includes(pb):BED_H.includes(pb)){setBlock(px,y,pz,0,true);wake(px,y,pz)}}
-  setBlock(x,y,z,0,true);if(bb===6)logs.push([x,y,z]);burst(x,y,z,bb);if(bb===36)relight(x,z);wake(x,y,z);if(!creative){const d=bb===64?0:(DROP[bb]??bb);if(d)spawnDrop(d,1,x+.5,y+.5,z+.5);if((bb===7||bb===10)&&Math.random()<.12)spawnDrop(saplingFor(bb,x,y,z),1,x+.5,y+.5,z+.5)}}
+  setBlock(x,y,z,0,true);if(bb===6)logs.push([x,y,z]);burst(x,y,z,bb);if(bb===36||bb===197)relight(x,z);wake(x,y,z);if(!creative){const d=bb===64?0:(DROP[bb]??bb);if(d)spawnDrop(d,1,x+.5,y+.5,z+.5);if((bb===7||bb===10)&&Math.random()<.12)spawnDrop(saplingFor(bb,x,y,z),1,x+.5,y+.5,z+.5)}}
  flush();for(const l of logs)leafCheck(l[0],l[1],l[2])}
 function mineTick(dt){atkCd=Math.max(0,atkCd-dt);if(!locked)mouseL=false;
  if(!(mouseL&&locked&&target&&!panel&&!ridingBoat)){mining=null;crackM.visible=false;return}
@@ -2515,7 +2522,7 @@ function scareP(w,L){const m=w.m,t=performance.now();if(!w.tc||t-w.tcT>1000){w.t
 //mob sync
 function wolfTick(dt,f,L){wolfT-=dt;
  if(L.length&&f<.4&&wolves.length<4+L.length*2&&wolfT<=0){wolfT=6;const p=L[Math.random()*L.length|0],a=Math.random()*6.28,d=28+Math.random()*14,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;
-  if(x>2&&z>2&&x<W-2&&z<W-2&&!cityNear(x,z)&&heightAt(x,z)>SEA+1){const gy=groundY(x,heightAt(x,z)+1,z);if(gy!==null){const m=mkWolf();m.position.set(x,gy-.2,z);scene.add(m);wolves.push({m,hp:8,cd:0,id:nid()})}}}
+  if(x>2&&z>2&&x<W-2&&z<W-2&&!cityNear(x,z)&&heightAt(x,z)>SEA+1){const gy=groundY(x,heightAt(x,z)+1,z);if(gy!==null&&!noSpawn(x,z)){const m=mkWolf();m.position.set(x,gy-.2,z);scene.add(m);wolves.push({m,hp:8,cd:0,id:nid()})}}}
  for(let i=wolves.length-1;i>=0;i--){const w=wolves[i],m=w.m,p=nearestP(m.position.x,m.position.z,L);
   if(!p){if(!w.keep){scene.remove(m);wolves.splice(i,1)}continue}
   const dx=p.x-m.position.x,dz=p.z-m.position.z,d=Math.hypot(dx,dz);
@@ -2528,7 +2535,7 @@ function squidTick(dt,L){squidClock+=dt;squidT-=dt;
  if(L.length&&squidT<=0){squidT=18+Math.random()*12;const p=L[Math.random()*L.length|0];
   if(squids.length<2+L.length&&heightAt(p.x,p.z)<SEA-12)for(let n=0;n<8;n++){const a=Math.random()*Math.PI*2,d=8+Math.random()*14,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;
    if(x<2||z<2||x>=W-2||z>=W-2)continue;const floor=heightAt(x,z);if(floor>=SEA-12||SEA-floor<14)continue;
-   const q=mkSquid();q.m.position.set(x,floor+(SEA-floor)*.58,z);scene.add(q.m);squids.push({...q,cd:0,phase:Math.random()*Math.PI*2,hp:12,id:nid()});break}}
+   if(noSpawn(x,z))continue;const q=mkSquid();q.m.position.set(x,floor+(SEA-floor)*.58,z);scene.add(q.m);squids.push({...q,cd:0,phase:Math.random()*Math.PI*2,hp:12,id:nid()});break}}
  for(let i=squids.length-1;i>=0;i--){const q=squids[i],m=q.m,p=nearestP(m.position.x,m.position.z,L);if(!p){if(!q.keep){scene.remove(m);squids.splice(i,1)}continue}
   const dx=p.x-m.position.x,dy=p.y+.4-m.position.y,dz=p.z-m.position.z,d=Math.hypot(dx,dy,dz),floor=heightAt(m.position.x,m.position.z);
   if(q.keep?d>200:(d>70||floor>=SEA-12)){scene.remove(m);squids.splice(i,1);continue}
@@ -2539,17 +2546,19 @@ function squidTick(dt,L){squidClock+=dt;squidT-=dt;
   if(d<3.2&&Math.abs(dy)<5.5){q.cd-=dt;if(q.cd<=0){q.cd=1.4;hurtP(p,2)}}}}
 function tallTick(dt,f,L){tallT-=dt;
  if(L.length&&f<.3&&talls.length<1&&tallT<=0){tallT=25;if(Math.random()<.22){const p=L[Math.random()*L.length|0],a=Math.random()*6.28,d=32+Math.random()*14,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;
-   if(x>2&&z>2&&x<W-2&&z<W-2&&heightAt(x,z)>SEA+1){const y=groundY(x,heightAt(x,z)+1,z);if(y!==null){const m=mkTall();m.position.set(x,y,z);scene.add(m);talls.push({m,hp:16,cd:0,id:nid()})}}}}
+   if(x>2&&z>2&&x<W-2&&z<W-2&&heightAt(x,z)>SEA+1&&!noSpawn(x,z)){const y=groundY(x,heightAt(x,z)+1,z);if(y!==null){const m=mkTall();m.position.set(x,y,z);scene.add(m);talls.push({m,hp:16,cd:0,id:nid()})}}}}
  for(let i=talls.length-1;i>=0;i--){const t=talls[i],m=t.m,p=nearestP(m.position.x,m.position.z,L);if(!p){if(!t.keep){scene.remove(m);talls.splice(i,1)}continue}
   const dx=p.x-m.position.x,dz=p.z-m.position.z,d=Math.hypot(dx,dz);
   if(t.keep?d>200:(f>.6||d>110)){scene.remove(m);talls.splice(i,1);continue}
-  let sp=0;if(d<45&&d>1.4){sp=4.3;const r=slideMove(m.position.x,m.position.y,m.position.z,dx/d,dz/d,sp,dt,1.2,-1e9,1e9);m.position.set(r[0],r[1],r[2])}
+  let sp=0;const wd=wardNear(m.position.x,m.position.z);
+  if(wd){let ax=m.position.x-wd[0],az=m.position.z-wd[1];const al=Math.hypot(ax,az);if(al<.1){ax=1;az=0}else{ax/=al;az/=al}sp=7;m.position.x+=ax*sp*dt;m.position.z+=az*sp*dt;const gy=groundY(m.position.x,m.position.y+1,m.position.z);if(gy!==null)m.position.y=gy}
+  else if(d<45&&d>1.4){sp=4.3;const r=slideMove(m.position.x,m.position.y,m.position.z,dx/d,dz/d,sp,dt,1.2,-1e9,1e9);if(wardNear(r[0],r[2]))sp=0;else m.position.set(r[0],r[1],r[2])}
   m.rotation.y=Math.atan2(dx,dz);animChar(m,sp,dt);{const h=m.children[1];if(Math.random()<dt*1.6)t.tw=(Math.random()-.5)*1.7;t.tw=(t.tw||.38)+(.38-(t.tw||.38))*Math.min(1,dt*2.5);h.rotation.z=t.tw;m.children[0].rotation.x=.14}
   if(d<2.3&&Math.abs(p.y-m.position.y)<4){t.cd-=dt;if(t.cd<=0){t.cd=1.4;hurtP(p,3)}}}}
 function gatorTick(dt,L){gatorT-=dt;
  if(L.length&&gatorT<=0){gatorT=3;const p=L[Math.random()*L.length|0];if(gators.length<5+L.length&&biomeAt(p.x,p.z)===5&&Math.random()<.75){
   for(let n=0;n<10;n++){const a=Math.random()*6.28,d=14+Math.random()*22,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(x<2||z<2||x>=W-2||z>=W-2)continue;const h=heightAt(x,z);
-   if(h<SEA-2||h>SEA+2||biomeAt(x,z)!==5)continue;const m=mkGator(),gy=h+1;m.position.set(x,Math.max(gy,SEA+.9)-.2,z);scene.add(m);gators.push({m,hp:14,cd:0,gy,id:nid()});break}}}
+   if(h<SEA-2||h>SEA+2||biomeAt(x,z)!==5||noSpawn(x,z))continue;const m=mkGator(),gy=h+1;m.position.set(x,Math.max(gy,SEA+.9)-.2,z);scene.add(m);gators.push({m,hp:14,cd:0,gy,id:nid()});break}}}
  for(let i=gators.length-1;i>=0;i--){const q=gators[i],m=q.m,p=nearestP(m.position.x,m.position.z,L);if(!p){if(!q.keep){scene.remove(m);gators.splice(i,1)}continue}
   const dx=p.x-m.position.x,dz=p.z-m.position.z,d=Math.hypot(dx,dz);
   if(q.keep?d>200:(d>90||(d>40&&biomeAt(m.position.x,m.position.z)!==5))){scene.remove(m);gators.splice(i,1);continue}
@@ -2706,7 +2715,7 @@ function squirrelTick(dt,L){
     if(x<3||z<3||x>=W-3||z>=W-3||cityNear(x,z))continue;
     const h=heightAt(x,z);if(h<=SEA+2)continue;
     let perch=null;for(let yy=h+3;yy<=Math.min(h+13,H-2);yy++)for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){const b=getBlock(Math.floor(x)+dx,yy,Math.floor(z)+dz);if(b===7||b===10){perch=[Math.floor(x)+dx+.5,yy+1,Math.floor(z)+dz+.5];break}if(perch)break}
-    if(perch){const m=mkSquirrel();m.position.set(...perch);m.rotation.y=Math.random()*6.28;scene.add(m);squirrels.push({m,home:m.position.clone(),wait:2+Math.random()*5,phase:Math.random()*6.28,id:nid()});break}
+    if(perch&&!noSpawn(perch[0],perch[2])){const m=mkSquirrel();m.position.set(...perch);m.rotation.y=Math.random()*6.28;scene.add(m);squirrels.push({m,home:m.position.clone(),wait:2+Math.random()*5,phase:Math.random()*6.28,id:nid()});break}
    }
   }
  }
@@ -2728,7 +2737,7 @@ function clearSheep(){for(const q of sheep)scene.remove(q.m);sheep.length=0}
 function sheepTick(dt,L){sheepT-=dt;
  if(sheepT<=0){sheepT=8;for(const p of L){if(dim||sheep.length>=12)break;const a=Math.random()*6.28,d=22+Math.random()*24,cx=p.x+Math.cos(a)*d,cz=p.z+Math.sin(a)*d;
   if(cityNear(cx,cz)||biomeAt(cx,cz)!==1||sheep.some(q=>Math.hypot(q.cx-cx,q.cz-cz)<60))continue;
-  for(let n=3+(Math.random()*3|0);n>0;n--){const x=cx+Math.random()*6-3,z=cz+Math.random()*6-3,h=heightAt(x,z);if(h<=SEA+2)continue;const y=groundY(x,h+1,z);if(y===null)continue;const m=mkSheep();m.position.set(x,y,z);m.rotation.y=Math.random()*6.28;scene.add(m);const q=newSheep(m,nid());q.cx=cx;q.cz=cz;sheep.push(q)}}}
+  for(let n=3+(Math.random()*3|0);n>0;n--){const x=cx+Math.random()*6-3,z=cz+Math.random()*6-3,h=heightAt(x,z);if(h<=SEA+2)continue;const y=groundY(x,h+1,z);if(y===null||noSpawn(x,z))continue;const m=mkSheep();m.position.set(x,y,z);m.rotation.y=Math.random()*6.28;scene.add(m);const q=newSheep(m,nid());q.cx=cx;q.cz=cz;sheep.push(q)}}}
  for(let i=sheep.length-1;i>=0;i--){const q=sheep[i],m=q.m,u=m.userData,p=nearestP(m.position.x,m.position.z,L);
   if(p&&Math.hypot(p.x-m.position.x,p.z-m.position.z)>110){scene.remove(m);sheep.splice(i,1);continue}
   let dx,dz,sp=0;q.fear=Math.max(0,q.fear-dt);q.wait-=dt;
