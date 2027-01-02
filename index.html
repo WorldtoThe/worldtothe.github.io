@@ -2497,11 +2497,11 @@ const vhs=document.createElement('canvas');vhs.width=192;vhs.height=108;
 vhs.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;image-rendering:pixelated';document.body.appendChild(vhs);
 let vhsA=0;
 setInterval(()=>{let k=0;if(world&&!dim&&!document.hidden)for(const t of talls){const dx=t.m.position.x-pos.x,dz=t.m.position.z-pos.z,d=Math.hypot(dx,dz)||1,look=(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)/d;
-  k=Math.max(k,cl((34-d)/30,0,1)*(look>.6?1:.35))}
+  k=Math.max(k,cl((34-d)/30,0,1)*(look>.6?1:.35)*cl((12-Math.abs(t.m.position.y-pos.y))/6,0,1))}
  vhsA+=(k-vhsA)*.25;if(vhsA<.01){vhs.style.opacity=0;return}
  const q=vhs.getContext('2d'),im=q.createImageData(192,108),d=im.data,band=(performance.now()/22|0)%160-20;
  for(let y=0;y<108;y++){const b=Math.abs(y-band)<4;for(let x=0;x<192;x++){const i=(y*192+x)*4,n=Math.random()*(b?255:150);d[i]=d[i+1]=d[i+2]=n;d[i+3]=y%2?150:b?200:80}}
- q.putImageData(im,0,0);vhs.style.opacity=vhsA*.4},80);
+ q.putImageData(im,0,0);vhs.style.opacity=vhsA*.16},80);
 let scaring=false;const scareFaces={};
 function monFace(kind){const c=document.createElement('canvas');c.width=240;c.height=320;const q=c.getContext('2d');let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647;
  const el=(x,y,rx,ry,col)=>{q.fillStyle=col;q.beginPath();q.ellipse(x,y,rx,ry,0,0,6.283);q.fill()},poly=(p,col)=>{q.fillStyle=col;q.beginPath();p.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.fill()};
